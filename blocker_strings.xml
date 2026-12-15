@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blk_desc">Binu Tracker only checks which app is open so it can block the apps you chose while a study timer is running. It does not read, save or send anything.</string>
+</resources>

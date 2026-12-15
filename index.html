@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Binu Tracker</title>
+<style>
+:root{--bg:#070711;--card:#10111f;--card2:#161833;--line:#24264a;--tx:#eef0ff;--mu:#8b8fb8;--pr:#7c4dff;--gr:#10b981;--or:#f97316;--bl:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,sans-serif;display:flex;min-height:100vh}
+nav{width:230px;background:#0b0b18;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font-weight:800;font-size:20px;padding:4px 10px 16px}.logo span{color:#a78bfa}
+nav button{background:none;border:0;color:var(--mu);text-align:left;padding:10px 12px;border-radius:12px;font:inherit;cursor:pointer}
+nav button:hover{background:var(--card2)}nav button.on{background:#2a1f5e;color:#c4b5fd;font-weight:600}
+main{flex:1;padding:26px;max-width:1100px;margin:auto;width:100%}
+h1{margin:0 0 4px;font-size:28px}.sub{color:var(--mu);margin:0 0 20px}
+.hero{background:linear-gradient(120deg,#4c1d95,#2a1b8f 60%,#1e1b4b);border-radius:22px;padding:26px;margin-bottom:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center}
+.hero h1{font-size:36px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#0006;border-radius:99px;padding:6px 14px;font-size:13px}.chip b{display:block;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stat b{font-size:30px;display:block}.stat span{color:var(--mu);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.s1{background:linear-gradient(135deg,#0c2a40,#10111f)}.s2{background:linear-gradient(135deg,#2a1560,#10111f)}.s3{background:linear-gradient(135deg,#4a1f0b,#10111f)}.s4{background:linear-gradient(135deg,#0b3a2a,#10111f)}
+button.b,.b{background:var(--pr);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.b.g{background:var(--gr)}.b.o{background:#2a2c55}.b.r{background:#7f1d1d}.b.sm{padding:5px 11px;font-size:13px}
+input,select{background:#0b0c1b;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>input{flex:1}
+.tabs{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:18px}
+.tabs button{background:none;border:0;color:var(--mu);padding:8px 18px;border-radius:99px;font:inherit;cursor:pointer}.tabs button.on{background:#fff;color:#000}
+.ring{position:relative;width:280px;height:280px;margin:10px auto}.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 54px ui-monospace,Consolas,monospace}
+.ring small{font-size:12px;letter-spacing:.25em;color:var(--mu);font-weight:400}
+.c{text-align:center}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px}
+.sj{display:flex;justify-content:space-between;align-items:center;gap:10px}.sj .tm{font:700 26px ui-monospace,Consolas,monospace}
+.run{border-color:var(--gr);box-shadow:0 0 0 1px var(--gr)}
+.bars{display:flex;gap:10px;align-items:flex-end;height:150px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--mu);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars i{display:block;background:linear-gradient(#a78bfa,#5b21b6);border-radius:6px 6px 0 0;min-height:2px}
+.pb{height:8px;background:#0b0c1b;border-radius:9px;overflow:hidden;margin:4px 0 12px}.pb i{display:block;height:100%}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mu);font-weight:500}
+.tag{font-size:11px;padding:2px 9px;border-radius:99px;background:#2a2c55}.tag.auto{background:#0b3a2a;color:#6ee7b7}.tag.manual{background:#4a1f0b;color:#fdba74}.tag.timer{background:#0c2a40;color:#7dd3fc}
+.empty{color:var(--mu);text-align:center;padding:22px}.mu{color:var(--mu)}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.pl.d span{text-decoration:line-through;opacity:.5}
+body{padding-top:env(safe-area-inset-top)}
+body:not(.in) nav,body:not(.in) main{display:none}body.in #auth{display:none}
+#auth{width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 15%,#2a1b6e,transparent 55%),var(--bg)}
+#auth .box{width:100%;max-width:400px;padding:26px}#auth .logo{padding:0 0 4px}
+@media(max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:8px}.logo{display:none}nav button{white-space:nowrap}main{padding:14px}}
+textarea{background:#0b0c1b;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit}
+.av{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#1f8fff);display:flex;align-items:center;justify-content:center;font:700 34px system-ui;overflow:hidden;flex:none}.av img{width:100%;height:100%;object-fit:cover}
+.lg{width:100%;height:auto;display:block}
+#auth .ab{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:center;max-width:920px;width:100%}.ba{flex:1 1 300px;max-width:390px}.ba h1{font-size:34px;margin:14px 0 4px}.ba p{color:var(--mu);margin:0 0 18px}
+.fl{list-style:none;padding:0;margin:0;display:grid;gap:10px}.fl li{background:#ffffff0a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+#auth .box{flex:1 1 320px}.pw{position:relative;margin-bottom:10px}.pw input{width:100%}.eye{position:absolute;right:6px;top:5px;background:none;border:0;font-size:18px;cursor:pointer}
+.cal{display:grid;grid-template-columns:34px repeat(7,1fr);font-size:10px;min-width:0}.ch{text-align:center;color:var(--mu);padding:2px 0 6px}.ch b{display:block;font-size:13px;color:var(--tx);margin:2px auto 0;width:24px;height:24px;line-height:24px;border-radius:50%}.ch.td b{background:#a78bfa;color:#0b0b1a}
+.hr{position:relative}.hr span{position:absolute;right:4px;transform:translateY(-6px);color:var(--mu);font-size:9px}.pc{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(#0000 0 39px,var(--line) 39px 40px);min-width:0}
+.pe{position:absolute;left:1px;right:1px;border-left:3px solid;border-radius:6px;padding:2px 3px;overflow:hidden;cursor:pointer;color:var(--tx)}.pe b{display:block;font-size:9.5px;line-height:1.1;word-break:break-word}.pe.d{opacity:.45;text-decoration:line-through}.pe i{position:absolute;right:2px;top:0;font-style:normal;font-size:9px;color:var(--mu)}.nl{position:absolute;left:0;right:0;height:2px;background:#f97316;z-index:2}
+.pod{display:flex;gap:8px;align-items:flex-start;justify-content:center;margin:6px 0 16px}.pd{flex:1;max-width:120px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:center;padding-bottom:10px}.pd.p0{order:2}.pd.p1{order:1;margin-top:36px}.pd.p2{order:3;margin-top:36px}
+.ph{padding:8px 0 22px;border-radius:0 0 50% 50%/0 0 26px 26px;color:#fff}.ph small{display:block;font-weight:700;font-size:11px;margin-bottom:6px}.c0{background:linear-gradient(#8bd13a,#22b04b)}.c1{background:linear-gradient(#fcd34d,#f59e0b)}.c2{background:linear-gradient(#b66dff,#7c3aed)}
+.pa{width:62px;height:62px;border-radius:50%;background:#e5e7eb;border:4px solid #fffd;margin:0 auto -34px;position:relative;top:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#6b7280;font:700 24px system-ui}.pa img{width:100%;height:100%;object-fit:cover}
+.pd .nm{display:block;margin-top:34px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}.pp{color:#c4b5fd}.md{display:inline-flex;gap:8px;align-items:center;font-size:11px;font-weight:700}.mi{display:inline-flex;align-items:center;gap:3px}.mc{width:15px;height:15px;border-radius:50%;border:1.5px solid;font-size:9px;line-height:12px;text-align:center;box-shadow:0 -4px 0 -1px #ef4444}
+.lr{display:flex;align-items:center;gap:8px;padding:10px 6px;border-radius:12px}.lr .pa{width:34px;height:34px;border-width:2px;margin:0;top:0;font-size:14px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#03305a"/><stop offset="1" stop-color="#00152b"/></linearGradient><linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1f8fff"/></linearGradient></defs><symbol id="bi" viewBox="0 0 1024 1024"><image width="1024" height="1024" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAr10lEQVR42u2dZ5Rd13men733ObdOx6DMEABRCIIgQIoUq0iJkERSlEhVM7CtxJYS2VESOSt2iuMfieOVX45jeS3bSSRZcRS1qETdkiiKFC2CkigyAkGKBEGAFSDKYAbTyy3nnL2//NjnzgyAqWiaO7h7rbOAmbn3lLvf+5X3a4oLsxQ7dxp2P2pByeRv176jg2L+Wh2aNwrmGuAKpVQX0IFSzSgTgNBYF3IpEJsgMgYMikgP8LLCPudiu5eJ8rMcfWhw6vWi2PlWw+7dlguwOerCAG93Mvmb7e/fplV4tyj1DqXU9SjdjQ7SSwuIS59TaIDvIoJQpVuv9NReuATEHReRp5XIQ07ih3n+2y9Mvm3nzuB8A1Gdt/Ps2qX52tcsAJvuatWF1vtFh7+lUHcQZAwAzoJYQNnJbxdKpc+jGgC8CEuogU+mflPTUmJQBrTfLpLICvKYcvEXXWnkG7z6oxEAdu0yfO1r7nwA8TwAcJeBGvDuXqULrf8CHXyEILMeBGwCIglKKRQaQYm4FIziPwyl/Z+1aUDwQss+BeIc4pzXPtP3QGtQShAcIoJSASbVVkn0Oi75jCuNfJJXH+47Y+9/BQCcknprb83rtu7fx4R/gMmuxiXgnEUBSmlElLgEnKCMQWfyBIVmTL4ZkyugM3m0CdFhFmlA8AIDUOHiCElibFzBViaw5XFseQxbLSE2ARTKGFBaEHEIoLVBB2Crvdj4L93w8b/i6BPlc5WGZwnAP9Hwn73xtu199+pM/s8wmR0p8BIUxj+pRaxFBSFBsZVM2yrC5hUEhRZ0JodSyn8bbYK4BBdHqXpogPDCOSCCDkKUCfyhDSC4OCIpjRKPDREN95GMD+HiKmjjwSgiCBatAw/EaJ+Lyn/EC9954AxMXFAAekM0oeuGglqx4c+VyX4MpcHGCUoZlFLiLFiLyTeR7egi23kZYbENZQJcVPEPOjFEUhrDVUu4qIrYBGfjC+AXNdbpRmANfDrMYrJ5gnwzQVMbQaEVk80jIiQTI1QHe6j2HyMpjYJSKUkhgojFhAHiEFv9hAwc+kN6nipNYuOCAbB2gU1379DF9s8T5q4nqTpEQGuNCJLEmEIz+VWXk1u5DpMr4qIK0Wg/0VAv0Wg/rlpGXDJlECvtBZ9qgO9iOSIiNQZC/D4Yg8nkCJs7yLStJtO6Mt27MpWB45R7D5GMD6F0AFp7QxIgyGniytNuYuhDvPrwvsWCUC0afFvf/R6dbfoCOmjFRglKBSiFJDEqCMmv2UihaxMmWyQpj1E5ecR/i8pj/oGVqRm7p3pmDbX7K6BipoPSA1KcBRQmVyTb0UVu1XrCpjZcHFHuPUTp+Mu4qIwKMul7JMFkAlwy4qrjv83B7313MSBUiwGfvup9v0u28GlA4axFa1OTepn21RTXbyPT0klSGafSe4hK3xFsZWLKjmiArT7c5JQyc9ZiMjmynZeRX72RsKmNZGKEiSMHqPQfrTkq3uHUxhuT1dJH3YHv/O1CQWgWDL5t7/1X5Jo+gThBrKC1wTnAUVy3leZNb8Bk85RPvMbYK09THTgO4lBBiJp0LBpkc30QheLNIhOAWKKRfqLB44izZNpXketciw6zRKP9iE1Qxmic9So5zL5PtW8ckj0P/ZydOwMOH3ZnD8BJ8L3nd8g2fxJnLeI0WmuxCTrM0HLFDeS7N+PKE4y9+gylYy8hznu+00ReY9UtGPFAdJZoqJd4bJAg30Ju5VrC5g6SsUFcdQJlApVGtRxh7l7VvuGo7HnoqflAODsAd+0yPPCANVfdex+Z5q/gxILTKK0kiQnyLbRsvZls+xqq/ccYfXEP8egAKsig0GlorbGWDw69F2zL40QDx1AmJNvZTaZ9NbY0ii2NokyoEKcQ5TCZ9+v29XvkqR8dZNcuw/79sggbMOV0tty7TeeankDpZpwVtNaSxATFFlq33oIpNFM6+iITh59H0khGA3iXgI3oHOISCt1XUNywA0kSRl/6BdFgLyrMgHMObRTixlxl/FZeeuCF2XhCMyMod63SjLbkdLH9h5hwPS52aG3EJgSFZlq3efBNHDnIxOHnUkKzIfUuGXGoQBlDNNyHJBHZFV1kO9aQTIxgSyNeHbvEYcK8UuoOybZ+lnsix/79C1DBPrRiVfcNf62yTfdhowRtApxFh1latt5MUGxLwfc8yoSNPblUhaEJiEf6UxB2k2ldSTzS72kaE2icTQjzXeiwg8e++b2ZVLGZCXxc8a67db7pr3FJgiLwNJHQcuUNZNvXUDp6kInD+xrgayyUCYhGTiI2SR2Tds+AOJvmAbhEhZlbpHnd4/z0Oy+fDkJzqurdBa9Uc7rY/nfooAOXKLRSkkQU122l0H0Flf6jjL/yTMrrNeK2jSWpJDyJCjPkOteigoDqwPHULHOeB9bqVsm2/S/ueVPC7t0zSMCdOwM+9zmrL7v+3xAWf5MktmhtJInJtK2medN12Mo4owf3+HwD1bD5GmuaWag18XA/QVM7uRWX4aplz4qYQGGdJcitVEEwKl//9E+nUzPqFG/4qjs7tGk7iDbtiFMgCqVpu/p2wuZ2Rg48SbX/mPd0GuBrrNO8Y0liwqZ2WrffjtiE4X0/wVbLKK0FpQVnh5wd3sqBR2op/6JT6Wf8D8XfI8iuwFmHUkqSmPyajWRaOymfeI3qwDFUGE4FsRtH46gdadQrHhugdOxFgnwThbVX+gx4hcJZR5BdoSn+HiAp5nzKKABbb2vSZtVBTLjGh9uc1tkC7TvuQEQY3vcYLiqnNQSN1VhzikPatr+ZoKmV4ed/5u1DEziUVtj4hLN9Wzn4+DiAnpJ+bfcT5rpS6afFWfKrN2DyRSq9h7Dl8alagcZqrDlVcUS55xWUCch3bUpT7pSPF4e5Lk3b/TUpqNn9VgcgJviIrwMAsRaTLZJbuY6kNEa573AtGbHxATfWPA6JoIKQ6uBx4uGT5Nq7CJs6kCROC1JExAQfAWD3W52B3cLGO6/UYeFPEadRSpPE5FdvILdyPaVjLxH1H2sAsLEWJwXjCIDcyrWITYiGTqC00TiLQl8mTd1fZfh/92sAncm/kyATALaG4OzKtbioQrX/aJoB2/hcG2sRUtAEREMnSCZGyK7oxmQL+PQ9LEEm0Jn8O70NCIjS99RSHsRagmIbYVMb0ehJkvKYT8NuILCxFrO09gJs6AQmVyRs6fRlGGn9t8ccBFy+s00p9UYfOkEjlkzbKpT2CPZudCPLpbHOyhkmGuql0L2FbMdqKidf90LPWZRSb5TLd7Zpgtx1aL0asYKIUsaQaV3hC4lG+htZLo11DmrYkEwMkZTHCJo60GEGny9oBa1XE+Su0zrUb0QHCnA4h84UMIVWktIIrlry0q+xGuusJKDGRRHJ2BA6V8TkW2rFdA4dKB3qNwZCsENNktmOoNCMzmSp9A0hSdIIuzXWOUvCeGyA/JqNhE2txMN9nk8WEIIdAcgVaThFIQ6Tb0KhSCZGaBQSNdb5sANteczXsuebmMSa//cKrVDdvl7X1+OZXBERl6rfRqF4Y52L9PNq2FYrSBJhck21aJpCHArVrYGOtFQetMZkCoiNcVHVx30bwq+xzgGBSitcUsXGke8HZE5hVDoClGpOy+kUSqEC4wFo47RtXEMFN9Y5ikGXIEmEDjMorRFnVap1mwOUCqbQalBhFhfHvtXGEu1UpdJeMkL9tzKS1FD3Rvly/KIrxFokqqDzRZQJcXGEUgJKBcEZzyyz/H8JeVW2WvJhnWXRyk2BMWAMOgj8l15AxC07IJ6RRggEs6Nv0opcQtgTTBCw5eZbyBWKaQ/M+pWBIkJULjPS38fowAClkWGIIg/GTDZVV476lvUy58/BKa2CZ3zh0pAwvt+lJVds5b5/9i9pX9NCLcOnfgHok8ur5YiJkWH6j77OsRcP8vJTe+h55SUoR+h8fhoQWWYglNMlYH2sqFqlWnYksauxR3WtmoIwQ/vqVXRetoptt97IbR/YxaF9z/LMIw/x0p7/h62UMbl8nYNw5hXU66aliTwsh46q1jmshajqJYMJMmy95Ua23HQjr+x9mh9/8XOcOLgfnS/4QthlFJk6TQULZ/68tES54JZhfEalozvUJCCTkqBQXHHj9XRv2cruL3+BPd//DkobtNGIkzr67s1ezBTMuotLE3+TnHntWJ5LTYKxMmEJcwXe+dF/Rkf3Oh75zKdwie8HWTeSUGbBYr2q4OUPwOnOl8YmDhsLN7/nXrKFIj/4H3/h+0Ga+k+VC2ZXuUtVBF5aAKxJRFGK8rjl2jt3UimV+NGn/xql66UJ6EymndSpF5w+hxN/qDncFKl1gF/KvtRiHCmlKY9bbrzvXQyf6OEX3/wSplD09mDDC754yy1APkvar2QplzLXeEDnbKpu1QKITUVUcdz+6/+IYwef5/gLz9U1RbNsbUCloFouUy1NLFmu0IQZMtkc2WKIUhBXxPcF0HpOALrEkSlkuf3XP8y3/vQ/4KytW0Y+mNrFaS7m9F1egsibD4AijkzO8MSXvsy+h79PUCguOQmhlAdgrtjMyss3svnG29hw3Y1ksoaoYucGodJUy47Lr72WzTffzsHdD6eq2C19iXHK5kn9SkA3FwDTIZATQ4NUBk+iqpUluDn+AUac0HvgOfb9/YOs23Edt/3Gh1m3fRtx2c0p1Wo84DV33sfLT/60oYKXkgqW1EnRQYAKQkwQnJ8NUmnqw0zAEJlKrVqsJ+LDGxx5Zg/ffPkAO//x73HtnXcTV63vwziLFIyqQteV21h9xVUcf/6XmHz92YJ1SMPIvJGQyb9LOm00Pc4Oc54UFhFskoC16azj016otc9iMSYdmycLJ4prpGyhQBJV+dGn/hytNTvefidReXZ1LIkj2xSw4fpbOP7cUyzd+JCcwk3UNQ0jC5GAUybGOQg7D7wkSSD2KVLFllY6OlawatVq2travWQVx/jYGH19fQwMnGR4aAhXqUAYYNJhPQsFonMWHQS4RHjs859gxfpNrN640UvCGUAo+Hng3Vu3L20bcC4JOP2zUWeaKEvRbFowAOW00N1Cl9Yaay1EEYW2VrZuu4ntO65h7br1tLa2kc3mMEZPu54QRRHjY2P09BzjwP79PL/vWQZ7T4AJMGGYSuEFPKJ16CBDZWiIx7/6Wd797/4TKD3jewWFTaB19VoK7Z2M9fWgg3DJheim387pwmF52oAymeW+SNnqpZ6tlMkUirzprW/n1tvezKo1azDakCQJ1lqiqHraJiu0VjS3tNLesYKrd1zL2+56B8/sfYqfPPr3DPWdQOdyk7befMSzsxaVy3Pk2T30HDzI2u1XE8+oihU2EbJNzbSu6mLs+OsQhnWVpVF32TC1+bYLU8Ez5IDPQ424aoVNW6/ivvfdz6ZNmz3gqpFvnahqSQLqDG5RBJIkIUkSRISmpmbeftc7uOYN1/Hg9/+Op578Ocr4UbULkVBKa9zEOId/+QvW7rh6VpNCxBFmDfnW9lr3qaW7bzNmw9SjBFygE7JYm89VK9z05p184P7fIJvNUS6XveerpgAn8yE4PZe1lolSida2dj742/+Eru61PPB330ScWzAIUYqTh18hjkBmoWRqAjVTKDZomHpVwTXwvemtd/KB+38DEaFSKaNrKu8sbSqtFEkcA3Dn3feQyWb59te+vDAQioAxjA+eJCpXCTNZ72TMIHlFQbbQXK8ArD8V7Jg7GWGSqGZ+FVwD3y13vI33/9pvYK3DTQLkPNxyWuVWKpV481veinOO73z9ywv+aG1UJYkTgkwWJ7N82SbjybKk921hCan1YAIuhoaZY0+U1rhKmS3br+V9H/h1nEvBVys6Pq8UmKZcLvOWO97Oyb5efvajB9H5whzUiQJxhLkCJszgnMw4bL72ZYtKpfrDH1OFFXVh950CMGYPMS6EB1RKIUlCobWNd7//H2CCwFMvMEkiz3W49JAFHj5SIlSjKnffcx/dGzfjqtXZEyUUYC2tXesIcyHOOgR15nPiefGoNFGXKljPLiaW7lAUIY33LuDVc/4liXnLW+/isrXrqFarvrn2XOcTwTlfk6K1nrQRnXMejPPeiye2i01N3P2ud2MCk0ZoZnmHUnRtvRb0VOz7jHMqTRwJE8P9oNUS3C/mxFVdTp2ZT/LNn6qlcHFEx5oubrrldqrVyBe4z/E5OicYE5DLF1AoyqUSpYkJnBOyuQJhmPHzfWZCybRDK02lXGHrVTu4Ytt2JKqewe/V7q+4Zi3r3vAmkqoH7xnP6Hzzn/LYCKN9x6EOJxksby9YZgcgScK1b7iBltY2yuWSj9/Oej0hm83Rf7KX5365l5defIHhoSFEHMViExs2buaa625g/eUbSZJkyo6cjWgWIRsE3HDTmzj4/LNn3qjSEEdsv+vXaOpsIyqlJPTp9p8TjIGhY4cpDZ5EBUHdlWzWZ13wQp2Q2QBgLUGxyLbt12BtMivVUlPhQRDyxM8e5Uc//B5jA/3es9UaUAxKD0dePsgTP32UW27fyV3vfA+BCXzbkFlAqBREUcTGTVtYsWoNA70n0KEPoWljsGMjrL/tHWy7871EFTd7KC7lAI+/8DRSLaMLTXWYDbMsE1Knd5069cVevcWs6l7LytVdJHGCQs0o/Zxz5HJ5fvbYI3z3a/8HtPHp76cBVilFYhN++sPvMTExwf2//ltTHqua2cOwiaWpuZnLL9/E4PGj6GwWZy12bJiu69/M7R/+1yhtsFZm6cEkKKMpDZd5fe/PfONH55amCp7DS9R1KgDnP9zMTrDWBiVC97rLaW5pw7qad3nqYZ2QLzRx5MjrPPTA36HDLCaTnTpnrX4jdVy0CQiaWnj6iZ+yd8+TFIstqZesZjysCEGYZd3lm5AkISmN45KELXf9A976sT8hU2wmiWXK9jvt+ZwTTEZx5JdPMPz6y+hMti47JizvdCzOlEBJeQLiiAO/3MPBa69j4+YrsTY+pcuWIGSM4dihl/nKZ/+G6kAfZBbQrF0psJbvff2LNBfyXLltxxnnnjy/NvS8/hp7f/E4uc41dO24kY233sXaa25EHJN9b2a+pPeQqxMxB/7+22kFlqrLOtX6S0id5NYWqIKnP58Im+64l7buDVQmJjhQ0rg4N+N1NIZXRyyrb30n63bm0jDY/LentCaJI16sBugoi1K5WWg+xYmkwIb7PsJNl2+haeWKtDDJTfGUszyfc0K2aNj/8A84+eIz6GweSSvr6oDFpf6TEc42Fqw1W99+P91XbyaJvMk0UZ3FThPoftN61oeLFyypIKQUzb0nbSsvp9OAjSGu1Eoz9Ww+Ufp7hwkNQ8dOsO97n0dpQz13yVm+AJzFGYwrZSrjjjiyaKXRczRiT6pCXJVF9wCqaUQ9z3BvGwk2fbFibuD5yJzn/ax1/OLL/53SyePofLGu27YFp2hgfZqkdCytDkzTNOqC0rFmIuWVRmmd9ijW86ZXnU0H1hr7soCsv8kXz/dasYLSoAPNni9/kuNPPYbOFRBbB+CT2fexPrNhFiABncwUiuOsUvR/lXumUjrIBAYUPPV//ycHH/oyOperoz7Syy0hVRaWjjXT92e+VK6l9qBOhDBnqIyPs/cr/53DP/0+OpdfNo2Z6jcj+iwTUucral8qnj6ADg0mgJOvvMTeL/8Vgy8+jc43LasO+nWpgqeXe8hcPOAMNSG+Oq1Ws7tEnk+mJoRorTEZDQrG+vp49aff5eVHv0UyMYIuFJc43XIJqeAFFabP6CCYNIKh/XEBV+30swms2m2QhpZFQVy29L94kKNP/T1H9z5KZaAHwiw6s1yblNeZAJRzyYgWIa6UiKOEJIpnb3txPsCHIqqUwFky2VqYTE0+iFKKKIqwSUxSHmei/zjDr79I/0vPMPT6QVxp3AMvV/QSu57BN0eqYH225lgUEV3jk/wv9/6fjxMWm6eVMF4I9CnEJhSLRd553/10rFiJtXYa/MAYw+DASb7/rS/Rf+wQLq5CEoM2qEzWZ7aIq1OVOwd/dilFQs4goZSiNHgCBo5f8A9cKc29H/4YG9euo1oto0xwCrki4ti4di13vu1uvvqFv0GFGVQml4YalwvwlqkXPJ98nlN229gXUVwwEkaBWHSuQMeKVcRJgnV44nvaHYpAnFjaVqwmzOWJKuVUTTsupbW8JeAMOXTdN91DsbMLlyQXrquoCNoExCY3t+0mIM7iqiWkWkZlC1P1wpdIB/Y6pGEWk4xw2vMoxRV3fpCVV11BXE1reC6MCUiUQNR7ALERwpmpUr6aLYFCO5vf8WFOPP9zRo+9jCuNQiY31WRoWQBxIXXB9dQa5hzqguNqmWjCkUT2gnnBCojdPO0ZlOdnqjrLpnd9mE13/RbDh1/g2J6H6Xl2N9HgCQ9EE9Q//TKbD8Il2ZpDI0qn0vEC0TBqavj0bN/jWksNRIjLEZlMhhVbdrDiyh1sevtvcugn3+LIE98jGR9CZYsszX55F0QFL30axqWmupvjVW5G0X/xnqxWRzw3aFKQKo1zYNOcwEJnF9t3fYzLbr6Hg9/9NCefewwVZlHa1GkYbhnVBU/jlM+qNtjJwt97zgfzH6cUnCsvnZPYEZcsLWs3c8M//VO2fuBf+TYiSTTPCIeGF3xh11Q/77Mvy7xI6Ving3BOs+iMe/J5gknFgtZsvueDFNds5Pmv/BeqwyfR2dyyCcvV37hWOZtISO3wBLBzzrdIM3MPhBE5yzLHNHt5YUCdo8ZF+WGE0YRl9bW3Ehb/C7/87H+kMtiDDnOI1AtZvcy8YM7aCxZUmCPIaUR8T5W5bKowYya7XahF3KLWvnm4jKYAm/VRxJeEopG058yZV1KgDNFEQvvGq7jun/wpT//tH1IdOYkKsrNnOtQD/uAS65DqHK89/Dl6n15LabiPq7dfz7pNV2KT+JSN11ozPjbCUz9/FAmy6DCTbrRasFQzxrD+husg14zMMEqrBjbtEiSJ0S05bBX/2pnsPG2ISgmtG7Zw9Qf/mGc/80e4JPIF6dIoSlqaNMzp8WCl6HvmEaiU2fGmt3Hjxm6MKSP69BYGguksUu1q5Qff+OwiQ3c+FGeyedSOzaDaYCZVKYIEIZnKSfb/3z+kbfsdXHbruwnzeZJZxjLUQLhy+w1setc/56VvfhydLSD1XRVXhwmpInOP6pr825ky32TzuCDgqutvJyw0Uy6Po5U5tQZDINCw5ZqbefxnjzA60IsOMgukQBQiliCb9/SKuFl4QPH5f1HE4GvPcvKFn3PiqQfZ8v4/oGPLNSSVWYhyZYjLlnVv+TWGXnmK/mceqYPKuNltwGXdnk1m6SovzhFXK76BUPoBqfSo/R8R4moFsYm3z5xN/134cUafndNvLP03yORQ+SbGXt/Hs3/7b+nZ82NMxnhnaYa3OucNzY33fJSgpQOxSd1Oy7wk+wPW1DHzvl9d+Puc/FJYdLZIUpnghS/9Z/r2PYnJzgxC0CRVS/PajXTd9F6fyFC3AJSLycyen2PBvTnnZKzPxznO/T6nM+tiLTrI4OIKL33rLygN9KOMnvSkT0vuxllh9Y3vJmhZiYvjc7rXi8vKT/2+Pmn1BTzvZF2wOoeTnGvh0oLPPy1M6Cw6k6dy4hWOPPolMGrG6A1Kk0RCsWs9HVtvhbiC0qqhgutFBS+mw/H5N73nvoaIQ2Vy9D3zEKW+XpTRvkv+DC16UdB+1e112Z53+QNQ5peiFwyFck4IRJmQeLiXwRefQBnS/tOnazU/rLBp7dUETe0+v7DObEG9lLvhz9olf8Fmxzyd9heMjXPo5n+211ACYhk9/KxvfMrMEt4lEDZ3kuvo9uUG53C/v4qjLrNh3DwHTNbBzRmtWNB8j3O0Ac/6Gr7tKpX+oz4pQWncaaloDoVzDp3NkG3rBmepNyswqMN0wAVFQvRcqm5eFXiO6ljO8hqn/NknzCalUWxUweSLiJ0hKJ0Gqk2+eRq/uAT3jZnjHfVZF8zCUq5mH9c6T7Yycw27WeR9LuAazHqN2nnU7MS684a8qWVN1wUCXep+LNO6YOZqTjRNwsymAs+XCj71PDP/bTZvSaEQ5wiaVqAyOZxN49UyA5AlLXBakuCbTwUvVwDWe76mAsSSX7URFWpcagfO9Kw+nX+8Lh+zPiemL+DuZlNtalL6zRUvnulvi/085jYVZs7YmZ44K2ACmjfe4EEmszEsCmchnhiaDC82JqZfyAeR+btjLQQuSul5VfDkLJBFE7weRL7T/dwqeMYYrlJIXCG/5kqaN9+MT1ecYZiOCGiNLZepDh4HbVI/uY4kYD0NSlpodyxOI6PPeK0TyhNjGDP798+YgLhaIa5WJkdlLfzzUNgkplIuYUw4OTX9zGuEVColkjQhtnZ+BWAtK9/0DzFNRWwtNWuGXstaQ2XwGNHwCdDh0jQ9ZggQSL3NC55NfS02EiIioA1PPvodXnvxOYwJ0zBXmmfofGOh0ZEhfvzAl6iMj6CMWcQUIv9+G1fZ/eBX6O89itbmjGtobejvPcruH3wFF0dp7p+gdICUR2m99h46rn8ntuo9xpnj3QIaJo4+jysN++zo+nNC6pSGWZAKnoWGMZqJkUEe+Prf0NHZdRq4PDgmxkcY7e+BIFx0La6IQBDQf+w1vv3Fv6SlrRN3Sla1oLRhbLjfz/kNM/5etUZKQxQ23cy69/x7UMZ3wVezGbmKJIaRF3+Gp6VliWZHX2KDauZtIiCCCkOiSokThw7M/BptUGHm7OeviaDCLBOjg0wMnZxFzweoTM5fw0+roWnb21j3/j/GFNuxSTr2dZbEWh1qyj2vMf7aHghzjVlxS44HnMzHUpwuRiQdq0U2N8c5Zh13uWBJqEwAQTiDQBDEJUh1AsQRtHXTecsH6bztN9FBiI1t6ijNcm7nHZPBZ76PGx9A5ZrrsmtCndaELFACKgU2Rmw8Y0dUuUh3PJOXq0xAUFxBpmMtzVveTOuOe8h1rsbFYGM3N/hE0KGh3HuMoWe+C2E2Bd9SlYCLqQte4ibg9Bkhs2schSTQeduHaNn6tnSe2hJ6CKXR2SJh80qC5pWYrMIlpEkH6hSPeDYVIEDfY5/BjpyAbNPSZt7njgXX55r7+6EQK2Q615FbvW7J5mmK9Xl+SbkGvAWQEs5icgHDzz7K8DPfhUyhrsM+y3JQzeTrYoeLlij61DT7dHqIba7bdQ6dCSj3HuPEDz/ugaeCei9MX4Y24PRdrocM4YV8zM6hQkM0Nsyxb/0xydDROpJ+y3FQzaXTRtknmmYCktIox7/xH6gc3gO55rRjQ32vZdmid/mstHQxGxAN9tLzrf9I5dCTkG32E7HrzWBfNoNqTms/vtwwV8snU0GAMjD24pOcfPDPiE++4j1el9Sxy7gcVLBbZhJwegaIAhUYlNHEQycZ+vnnGdn7dYgr3uZbZgNs6hCAKjWLLNh6GPo716OkN68MypCWX0I0cJyx53/A2C+/TTJwCDJ5CHPLIMu2ngGY5udJUsE5R5g3yKlt/epT+FlwsSUZOk61Zz+lV35C+bUncaM9YDJTJLPY+n/YuqdhtMGVRxh45C/Ib7rNh9jqclN8D0FXGSUeOkoyfIR48DBuYsDbd0HOAw85rbdgvdocCw3FTX44bu4hK79KKWhCSi88TOn5B+tfIExmZRowIQT5qS7sy2k28GSFYkq8n+IFi0tQOvDhK4vEVUyu6D8QW1l6RK4AYX4Zer9pJZUsv+dSSqOCLC6OkOntkMUlAcgY0I4SwVklcRXV1I4KAiSaqt9ccoZTY9WP+DMBKswiNvJ5jwpBiUJkTIMa9JJRgXPYqIzSASbMLa49fGM11oy2rkMFGUyYQ6IK4qY3UFKDGnHHU5QJCLY8hjIBJt+0LN3+xrq4+EMEky2gggxJedxHcJSSFJzHA5CXgbfULOKkNAwIptDK+euU11iXrga2mEILypgUW44p1SovBzi3D52GFZQhGR/GRmXClk7QwdL0hhurrsRg2LwCEUsyNsBkR0Df0mGfRtm96Vwpjda48jh2YpigqR2dLSwvOqCxLr5nH2QIWldiyxMk48O+kNmPhhKU3aupjD+DuF6UUigl2Jh4pA+TKxK2rvIzp1TDE2mss7D/bELY1E7Q1EYy1o9EJdBa0s5LvVTGn9GMHB5G3F7fgsKLu+rAUUQs2c7LpvyTxtE4Ftt3WCyZjm50EFIdOFpLpHAp1vYycng4zQWXH04izYQko/0kY0Nk2rvQ+eZll4HRWBdH/aowS6bzMmylRDTYU/Mpag7ID6FWBWOjB3FxAhi0QqIK1b7DmHwz2ZWXp+RhQw031kLVr4IkJmzvImxdRdR/FFcaAWMADC5OsNGD/gfQlPr7Ka6+Gx2sT+eGaheVya3eiMk3U+k9NG1gX8MlbqyFraYrbiLItzD20i9wpVHQxqK0wtnHOfn8x/EuyU4vBZ37DLWCVBNgx4eo9L5G2LKS7JpNkMSNqEhjLUz6xRFhRzfZznVEA8eIh3p8boEPbKgUa8BOrWG3F20u+gY27vGzobyhWD56EBdVKFx2FapByTTWgmw/wBgK664GoHT0hVr0w6G0xsY9uOgbXp3utmmmwU7DwMExRD7lu+E4552Rk5SPHSBs6fQntFFqCzbUcGPNgDylIKmQW7OZbOc6qn2HiPqPQBh6hkVphcinGDg4BjsNIGnPisM+WUu37yNQv4PWhTQDWSXjA2Q715JZ0U083Jcak0EDhI11puq1CTrfQsv2t6DEMfrCT3DVGvenFM4OUo4+RNRfSTE32QvCS8GxAwM4919RRoNYtMFVSoy/8jTKhDRtuQkVZFNV3DAIG+t03QtNV9xIUGhl4vBzJKP9EGRAxKYD7/4rYwcGatKv5gUzJQX/RFN6/Cny4S5U0Ik4wQTKjvajMnnyazajTEjUe9i71A0h2FiTjkeVwoZrKW64hkrfYcYP/r8a7+dQRmOjlzg59BH41w4+N+lMnNY2apWGJyKyHQcxwYfSzE+NUsRDPYTtq8mu3ohLqiQDxyBoqOIG+DREZTJrNtF81W3Y8jgjz/0YSaqeZEEsShni6gcpv3rQY2z/bADcL7DLUH7sZQqdqzGZWxCboLWuxYizK9aSW70RG1dJBnvObL7YWJcW+OIKmVUbaNl+Bwph5Pnd2NF+jwtxCToMcNEn6d//32CXga+dElaboXHefmCXof3lR4jD96KDLj9FOdRSHiOZGCK7cj25VRtOA2HDJrwkJd+qDbTs2IkyAWMHfk7U+1qthtmiTICNniM7vIvRewS+dgaPN0vnxv2K0dGYXOujaPPbKJXz9mCo3PggyfggmZXryK26HJfEJEPHvbhtUDSXhr0HEJfJrtlEy4470CZg7IXHqRw7UANf2uLVjZFU3knvoR7YPyM4zOwuzS5D+Sd95NufQwf/CHAgChMqOz5IPD5IpqOb3JrNqDBHPHjcp241KJrlLfVsAmIpbLyO5qtuQ4kwduBxKscOQphlcvKPUhob3c/Ai4971bt/xijGHL1r9wvsDCg9dZBcx1F0+H5EHOJB6MaGiIeOE7SuJL9mM0HLSpLxIc8TauNvVhpAXDZST4C4iim00HzVmylsuAZXGWd0326qJ2pqV/woTKUNNvpd+g98FXYG8MCs6VTzNE8+7DwI9zxFvn0IHd472aXZBMpVJ6j2HkKFGXKrN5JdtQGUIhnr9810dNDIolkO6jaJAMhdtpWW7W8h29FNte8wo8/+2HN9YTbNJVV48FV/n/4XPuXBt3vOVl4L6N49CcKfk287hjbvTfW7RRuNS4j6DmMr44Rtq8h3byZsWw3iSCaGIal6aajVtOTWxlrSoKvtU1IFFJnOdTRfdSuFDdcCjolX9jJ+8AlPtXhv16K08VnQ1Y/Sf+CTCwEfi3Nd0xOu2PoeTOYLKN2K2AR0gPLiWRdaKW64llz3lSgTEA/1UD52gGr/UaRa8g+ng5QfmrI2G6D8laHtVASIpDaegzBLtqOb3GVbyXauA6Dad4iJV58hGT3pIxw+szlBmQBxI9jotxk4+N2Fgm+RAJwGwvZNOwgLn0cH1+OsSw1UXTNQw/Yu8uu2kV15OTrIEI8NEPUfoTpwlGS0H4mqTAavlU4P1aByLtqa3mbWTdV/B1mC5nayK9aS6Vzra4JEiAaOUTqy3ycWiKRSL32T14JPE5c+xNCr+xYDPs5ux2sX6CrQ2f7nmOBj/pls4udbpQPMgLBtFdk1V5BbdTkm34I4SzIxTDJykni0j2RiBFedwEVVXzHfSP2/OEsbrzHDLCZbwBRaCVs6CVtXETS1o4LQp9H3H6HS8xLRUI9PqQoyKXpTjg/AJp+gf+gPoae0WPBxDiJHe1oG6NxyL2T+DBPsSL9NSToZxgNRBJ1vItPeRWblOsLWlZh8M8qEflRVHOHiChJHvi3IWc3nbayF2nd+ylIWHWZRYRYd5vw0UOewlXGSkX6i/iNEQz3YieHUUwh9NwNv6wUpHbMPoj+i/6UHzsDERQBg+t5d2odW1uZZ0fL7KPUH6GC1pwzFpjaGxlnlyzs1KpMjKLYRNK8gaGrD5FvQ2QLKBOgw17AHL4Ld55IISSJcVMamdeDx2AB2fAgXlXy2kzZgAvETsAWUMqDBJb2I/CUDo38FR8tpeO2s54SdD6PLAF53FjetIp/7Fyj1EZRZ71WzAyRJR4NrnPMz5iVN6fIPmqqETAN/F8HvkCTxM/Sc9U5HOj4s5W8FhUv7wAeTQ3TEvo7IZyhXPsnEq31n7P3Z3875eqyaNATaN7ViwvtB/xZK3YEOjAeWq6lXm3JMChGVGsWqoXovJr+nxDuBaqqQV8RMjgxTgEssIo+B+yI2/gZDr474E5yb1LsQAJx2vp3mFEO0Y8s2dHA3Sr0DuB5U9ymjqSaLmBu4uNiS8AwIeG11HHgakYdwycMMvvTCaQ6oPZ+7pS7c4+00Z9xsy9oOwuK1KPVGhGtQ6gqgC+gA1YxSQQMZF4OFkSRtTDoI9CDyMornENlLPPEso0cH593L87T+P3NTP7a8N42AAAAAAElFTkSuQmCC"/></symbol></svg><div id="auth"></div><nav id="nav"></nav><main id="app"></main>
+<script>window.addEventListener('error',function(e){try{var d=document.createElement('pre');d.style.cssText='position:fixed;z-index:99999;left:0;right:0;bottom:0;margin:0;padding:10px;background:#7f1d1d;color:#fff;font:12px monospace;white-space:pre-wrap;max-height:40%;overflow:auto';d.textContent='App error: '+(e.message||'script failed')+(e.lineno?' (line '+e.lineno+')':'');document.body.appendChild(d)}catch(x){}});</script>
+<script src="config.js"></script>
+<script>var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+const LB = typeof LB_CFG !== "undefined" && LB_CFG && LB_CFG.pid && LB_CFG.key ? LB_CFG : { pid: "", key: "" };
+var BL = null;
+try {
+  if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) BL = Capacitor.registerPlugin("Blocker");
+} catch (e) {
+}
+var _bs = "", BLK = { apps: null, en: null, busy: 0 };
+const SOC = ["com.facebook.katana", "com.facebook.lite", "com.facebook.orca", "com.instagram.android", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.google.android.youtube", "com.whatsapp", "org.telegram.messenger", "com.snapchat.android", "com.twitter.android", "com.reddit.frontpage", "com.pinterest", "com.discord"];
+const AK = "binu_accounts_v1", SK = "binu_session_v1";
+let K = "", user = null;
+const def = () => ({ subjects: [{ id: "s1", name: "Maths", color: "#8b5cf6" }, { id: "s2", name: "Physics", color: "#38bdf8" }, { id: "s3", name: "Chemistry", color: "#34d399" }], sessions: [], plans: [], cfg: { focus: 25, short: 5, long: 15 }, run: null, f: { mode: "focus", left: 1500, end: null, subj: "s1" }, name: "Student", block: { on: false, pk: [] }, lb: { done: {}, g: 0, s: 0, b: 0 }, profile: { name: "", nick: "", bd: "", gender: "", school: "", stream: "", exam: "", year: "", edate: "", wgoal: "", city: "", phone: "", goal: "", bio: "", photo: "" } });
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(K));
+    if (d && d.subjects) {
+      d.block = Object.assign({ on: false, pk: [] }, d.block || {});
+      d.lb = Object.assign({ done: {}, g: 0, s: 0, b: 0 }, d.lb || {});
+      d.profile = Object.assign(def().profile, d.profile || {});
+      return d;
+    }
+  } catch (e) {
+  }
+  return def();
+}
+function save() {
+  if (!K) return;
+  try {
+    localStorage.setItem(K, JSON.stringify(S));
+  } catch (e) {
+  }
+  blkSync();
+}
+let S = def(), page = "dash", wk = 0, ctab = null;
+const $ = (s) => document.querySelector(s), uid = () => Math.random().toString(36).slice(2, 9);
+const dk = (t) => {
+  const d = new Date(t);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+const hm = (s) => {
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? h + "h " + String(m).padStart(2, "0") + "m" : m + "m";
+};
+const clk = (s) => {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = (n) => String(n).padStart(2, "0");
+  return (h ? h + ":" : "") + p(m) + ":" + p(x);
+};
+const sub = (id) => S.subjects.find((x) => x.id === id) || { name: "General", color: "#888" };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const total = () => S.sessions.reduce((a, x) => a + x.d, 0);
+const xp = () => Math.floor(total() / 60);
+const lvl = () => Math.floor(xp() / 100) + 1;
+function dayTot() {
+  const m = {};
+  S.sessions.forEach((x) => {
+    const k = dk(x.t);
+    m[k] = (m[k] || 0) + x.d;
+  });
+  return m;
+}
+function streak() {
+  const m = dayTot();
+  let n = 0, d = /* @__PURE__ */ new Date();
+  if (!m[dk(d)]) d.setDate(d.getDate() - 1);
+  while (m[dk(d)]) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+function best() {
+  const ks = Object.keys(dayTot()).sort();
+  let b = 0, c = 0, p = null;
+  ks.forEach((k) => {
+    const t = /* @__PURE__ */ new Date(k + "T00:00");
+    c = p && t - p == 864e5 ? c + 1 : 1;
+    p = t;
+    b = Math.max(b, c);
+  });
+  return b;
+}
+function weekStart() {
+  const d = /* @__PURE__ */ new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+  return d.getTime();
+}
+function weekMin() {
+  const a = weekStart();
+  return S.sessions.filter((x) => x.t >= a && x.t < a + 6048e5).reduce((s, x) => s + x.d, 0);
+}
+const displayName = () => S.profile && (S.profile.nick || S.profile.name) || S.name;
+function age(b) {
+  if (!b) return "";
+  const d = new Date(b), n = /* @__PURE__ */ new Date();
+  let a = n.getFullYear() - d.getFullYear();
+  if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--;
+  return a >= 0 && a < 120 ? a : "";
+}
+function addSession(s, d, y, n, t) {
+  if (d < 1) return;
+  S.sessions.push({ id: uid(), s, t: t || Date.now(), d: Math.round(d), y, n: n || "" });
+  save();
+  lbSoon();
+}
+function beep() {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g);
+    g.connect(a.destination);
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.2, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(1e-3, a.currentTime + 1.2);
+    o.start();
+    o.stop(a.currentTime + 1.2);
+  } catch (e) {
+  }
+}
+const modeSec = (m) => S.cfg[m] * 60;
+const MN = { focus: "Focus", short: "Short Break", long: "Long Break" };
+function fLeft() {
+  return S.f.end ? Math.max(0, Math.round((S.f.end - Date.now()) / 1e3)) : S.f.left;
+}
+function setMode(m) {
+  S.f = __spreadProps(__spreadValues({}, S.f), { mode: m, left: modeSec(m), end: null });
+  save();
+  render();
+}
+function fDone() {
+  beep();
+  if (S.f.mode === "focus") {
+    addSession(S.f.subj, modeSec("focus"), "auto", "Pomodoro");
+    S.f.cnt = (S.f.cnt || 0) + 1;
+    const nx = S.f.cnt % 4 == 0 ? "long" : "short";
+    S.f = __spreadProps(__spreadValues({}, S.f), { mode: nx, left: modeSec(nx), end: null });
+  } else {
+    S.f = __spreadProps(__spreadValues({}, S.f), { mode: "focus", left: modeSec("focus"), end: null });
+  }
+  save();
+  render();
+}
+const NAV = [["dash", "\u{1F3E0} Dashboard"], ["focus", "\u23F1 Focus Timer (auto)"], ["subj", "\u{1F552} Subject Timers"], ["manual", "\u270D Manual Entry"], ["plan", "\u{1F4C5} Planner"], ["stats", "\u{1F4CA} Weekly Analytics"], ["all", "\u{1F310} All-Time Activity"], ["lead", "\u{1F3C6} Leaderboard"], ["blk", "\u{1F6AB} App Blocker"], ["prof", "\u{1F464} Profile"], ["sess", "\u{1F5C2} Sessions & Backup"]];
+function render() {
+  $("#nav").innerHTML = '<div class="logo" style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 1024 1024" width="34" height="34"><use href="#bi"/></svg><div>Binu<span>Tracker</span></div></div>' + NAV.map((n) => '<button class="'.concat(page === n[0] ? "on" : "", '" data-a="go" data-v="').concat(n[0], '">').concat(n[1], "</button>")).join("") + '<button data-a="logout" style="margin-top:auto;color:#f87171">\u238B Sign out<br><small class="mu">'.concat(esc(user ? user.email : ""), "</small></button>");
+  $("#app").innerHTML = { dash, focus, subj, manual, plan, stats, all: alltime, lead, blk, prof: profile, sess }[page]();
+  tick();
+}
+function opts(sel) {
+  return S.subjects.map((x) => '<option value="'.concat(x.id, '" ').concat(x.id === sel ? "selected" : "", ">").concat(esc(x.name), "</option>")).join("");
+}
+function dash() {
+  const h = (/* @__PURE__ */ new Date()).getHours(), g = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening", L = lvl(), tdy = dayTot()[dk(Date.now())] || 0;
+  const days = [...Array(7)].map((_, i) => {
+    const d = new Date(weekStart());
+    d.setDate(d.getDate() + i);
+    return [d, dayTot()[dk(d)] || 0];
+  }), mx = Math.max(1, ...days.map((x) => x[1]));
+  const pend = S.plans.filter((p) => p.date === dk(Date.now()) && !p.done);
+  return '<div class="hero"><div><small>'.concat(g.toUpperCase(), "</small><h1>").concat(esc(displayName()), '</h1><div class="chips"><div class="chip">LEVEL<b>Lv ').concat(L, '</b></div><div class="chip">STREAK<b>').concat(streak(), 'd</b></div><div class="chip">THIS WEEK<b>').concat(hm(weekMin()), '</b></div><div class="chip">TOTAL XP<b>').concat(xp(), '</b></div></div></div><div class="row"><button class="b g" data-a="go" data-v="focus">\u25B6 Start Studying</button><button class="b o" data-a="go" data-v="plan">Schedule</button></div></div>\n').concat(goalCard(), '\n<div class="grid"><div class="card stat s1"><b>').concat(S.sessions.filter((x) => x.t >= weekStart()).length, '</b><span>Sessions this week</span></div><div class="card stat s2"><b>').concat(hm(weekMin()), '</b><span>Weekly study time</span></div><div class="card stat s3"><b>').concat(streak(), "d</b><span>Streak \xB7 best ").concat(best(), 'd</span></div><div class="card stat s4"><b>').concat(hm(tdy), '</b><span>Today</span></div></div>\n<div class="card row" style="margin-bottom:14px;justify-content:space-around;text-align:center"><div><div style="font-size:30px">\u{1F947}</div><b>').concat(S.lb.g, '</b></div><div><div style="font-size:30px">\u{1F948}</div><b>').concat(S.lb.s, '</b></div><div><div style="font-size:30px">\u{1F949}</div><b>').concat(S.lb.b, '</b></div><div class="mu" style="align-self:center">Weekly leaderboard medals</div></div>\n<div class="card" style="margin-bottom:14px"><b>Level ').concat(L, '</b> <span class="mu">\xB7 ').concat(xp() % 100, "/100 XP to Lv ").concat(L + 1, '</span><div class="pb"><i style="width:').concat(xp() % 100, '%;background:#a78bfa"></i></div></div>\n<div class="grid" style="grid-template-columns:2fr 1fr"><div class="card"><b>This week</b><br><br><div class="bars">').concat(days.map(([d, v]) => '<div><i style="height:'.concat(v / mx * 110, 'px"></i>').concat("SMTWTFS"[d.getDay()], "</div>")).join(""), '</div></div>\n<div class="card"><b>Today\'s plan</b>').concat(pend.length ? pend.map((p) => '<div class="pl">'.concat(esc(p.title), ' <span class="mu">').concat(p.min, "m</span></div>")).join("") : '<div class="empty">Nothing planned yet.</div>', "</div></div>");
+}
+function focus() {
+  const f = S.f, L = fLeft(), run = !!f.end;
+  return '<h1>Focus Timer</h1><p class="sub">Automatic Pomodoro \u2014 sessions are logged by themselves, breaks start automatically.</p>\n<div class="tabs">'.concat(["focus", "short", "long"].map((m) => '<button class="'.concat(f.mode === m ? "on" : "", '" data-a="mode" data-v="').concat(m, '">').concat(MN[m], "</button>")).join(""), '</div>\n<div class="grid" style="grid-template-columns:1.2fr 1fr"><div class="card c"><div class="ring"><svg width="280" height="280"><circle cx="140" cy="140" r="128" fill="none" stroke="#1b1d3d" stroke-width="10"/><circle id="ring" cx="140" cy="140" r="128" fill="none" stroke="').concat(f.mode === "focus" ? "#3b82f6" : "#10b981", '" stroke-width="10" stroke-linecap="round" stroke-dasharray="804" stroke-dashoffset="0"/></svg><div class="t"><span id="fT">').concat(clk(L), "</span><small>").concat(run ? "RUNNING" : "READY", '</small></div></div>\n<div class="row" style="justify-content:center"><select data-c="fs">').concat(opts(f.subj), "</select>").concat(run ? '<button class="b o" data-a="fpause">Pause</button>' : '<button class="b g" data-a="fstart">Start</button>', '<button class="b o" data-a="freset">Reset</button></div>\n<p class="mu">Pomodoros today: ').concat(S.sessions.filter((x) => x.y === "auto" && dk(x.t) === dk(Date.now())).length, '</p></div>\n<div class="card"><b>Durations (minutes)</b><br><br><div class="row">').concat(["focus", "short", "long"].map((m) => '<label class="mu">'.concat(m, '<br><input type="number" min="1" max="180" style="width:80px" value="').concat(S.cfg[m], '" data-c="cfg" data-k="').concat(m, '"></label>')).join(""), '</div>\n<p class="mu">Tip: leave this tab open. The timer uses real clock time, so it stays accurate even if you switch tabs.</p></div></div>');
+}
+function subj() {
+  const r = S.run;
+  return '<h1>Subject Timers</h1><p class="sub">Manual stopwatch per subject. Totals reset every Monday. One timer runs at a time \u2014 starting another saves and stops the current one.</p>\n<div class="card '.concat(r ? "run" : "", '" style="margin-bottom:14px;text-align:center">').concat(r ? "<b>".concat(esc(sub(r.s).name), '</b> running<div class="tm" id="rT" style="font:700 44px ui-monospace,Consolas">').concat(clk((Date.now() - r.start) / 1e3), "</div>") : '<b>Nothing running right now</b><div class="mu">Hit Start on a subject below.</div>', '</div>\n<div class="grid">').concat(S.subjects.map((x) => {
+    const t = S.sessions.filter((s) => s.s === x.id && s.t >= weekStart()).reduce((a, s) => a + s.d, 0), on = r && r.s === x.id;
+    return '<div class="card '.concat(on ? "run" : "", '"><div class="sj"><div><span class="dot" style="background:').concat(x.color, '"></span><b>').concat(esc(x.name), '</b><div class="mu">').concat(hm(t), " this week</div></div>").concat(on ? '<button class="b r" data-a="tstop">Stop</button>' : '<button class="b g" data-a="tstart" data-v="'.concat(x.id, '">Start</button>'), '</div><div style="margin-top:10px" class="mu"><a href="#" data-a="deln" data-v="').concat(x.id, '" style="color:#f87171;font-size:12px">remove</a></div></div>');
+  }).join(""), '</div>\n<div class="card"><div class="row"><input id="ns" placeholder="New subject name"><input type="color" id="nc" value="#f97316" style="width:56px;padding:3px"><button class="b" data-a="adds">+ Add subject</button></div></div>');
+}
+function manual() {
+  const n = /* @__PURE__ */ new Date(), p = (x) => String(x).padStart(2, "0");
+  return '<h1>Manual Entry</h1><p class="sub">Forgot to start the timer? Log study time by hand.</p>\n<div class="card"><div class="grid"><label class="mu">Subject<br><select id="ms" style="width:100%">'.concat(opts(), '</select></label><label class="mu">Date<br><input type="date" id="md" value="').concat(dk(n), '" style="width:100%"></label><label class="mu">Start time<br><input type="time" id="mt" value="').concat(p(n.getHours()), ":").concat(p(n.getMinutes()), '" style="width:100%"></label><label class="mu">Duration (minutes)<br><input type="number" id="mm" min="1" value="30" style="width:100%"></label></div>\n<div class="row"><input id="mn" placeholder="Note (optional)"><button class="b g" data-a="addm">Save session</button></div></div>');
+}
+function plan() {
+  const d = /* @__PURE__ */ new Date();
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7 + wk * 7);
+  const ds = [...Array(7)].map((_, i) => {
+    const x = new Date(d);
+    x.setDate(x.getDate() + i);
+    return x;
+  }), H0 = 6, RH = 40, N = 18, td = dk(Date.now());
+  const wp = S.plans.filter((p) => ds.some((x) => dk(x) === p.date)), pl = wp.reduce((a, p) => a + p.min, 0), dn = wp.filter((p) => p.done).length, now = /* @__PURE__ */ new Date(), ny = (now.getHours() - H0 + now.getMinutes() / 60) * RH, f = (t) => t.toLocaleDateString(void 0, { month: "short", day: "numeric" });
+  return '<h1>Study Planner</h1><p class="sub">'.concat(f(ds[0]), " \u2013 ").concat(f(ds[6]), " \xB7 ").concat(pl, " min planned \xB7 ").concat(dn, "/").concat(wp.length, ' done</p>\n<div class="row" style="margin-bottom:14px"><button class="b o sm" data-a="wk" data-v="-1">\u2039</button><button class="b o sm" data-a="wk" data-v="0">Today</button><button class="b o sm" data-a="wk" data-v="1">\u203A</button></div>\n<div class="card" style="margin-bottom:14px"><div class="row"><input id="pt" placeholder="Task, e.g. Past paper"><select id="ps">').concat(opts(), '</select><input type="date" id="pd" value="').concat(td, '"><input type="time" id="pT" value="16:00"><input type="number" id="pm" value="60" style="width:80px" min="5"><button class="b" data-a="addp">+ Add block</button></div></div>\n<div class="card" style="padding:10px"><div class="cal"><div></div>').concat(ds.map((x) => '<div class="ch'.concat(dk(x) === td ? " td" : "", '">').concat(x.toLocaleDateString(void 0, { weekday: "narrow" }), "<b>").concat(x.getDate(), "</b></div>")).join(""), '\n<div class="hr" style="height:').concat(N * RH, 'px">').concat([...Array(N)].map((_, i) => '<span style="top:'.concat(i * RH, 'px">').concat((H0 + i) % 12 || 12).concat(H0 + i < 12 ? "a" : "p", "</span>")).join(""), "</div>\n").concat(ds.map((x) => '<div class="pc" style="height:'.concat(N * RH, 'px">').concat(dk(x) === td && ny > 0 && ny < N * RH ? '<div class="nl" style="top:'.concat(ny, 'px"></div>') : "").concat(S.plans.filter((p) => p.date === dk(x)).map((p) => {
+    const [hh, mm] = (p.time || "16:00").split(":"), c = sub(p.s).color;
+    return '<div class="pe'.concat(p.done ? " d" : "", '" data-a="ptog" data-v="').concat(p.id, '" style="top:').concat(Math.max(0, (+hh - H0 + mm / 60) * RH), "px;height:").concat(Math.max(24, p.min / 60 * RH - 2), "px;border-color:").concat(c, ";background:").concat(c, '33"><b>').concat(esc(p.title), '</b><i data-a="pdel" data-v="').concat(p.id, '">\u2715</i></div>');
+  }).join(""), "</div>")).join(""), '</div></div>\n<p class="mu" style="font-size:12px">Tap a block to mark it done. \u2715 deletes it.</p>');
+}
+function stats() {
+  const ws = weekStart(), W = S.sessions.filter((x) => x.t >= ws && x.t < ws + 6048e5), T = W.reduce((a, x) => a + x.d, 0), n = W.length, m = dayTot();
+  const bs = {};
+  S.subjects.forEach((x) => bs[x.id] = 0);
+  W.forEach((x) => bs[x.s] = (bs[x.s] || 0) + x.d);
+  const tod = [0, 0, 0, 0], dw = [0, 0, 0, 0, 0, 0, 0];
+  W.forEach((x) => {
+    const h = new Date(x.t - x.d * 1e3).getHours();
+    tod[h >= 5 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : h >= 17 && h < 21 ? 2 : 3] += x.d;
+    dw[(new Date(x.t).getDay() + 6) % 7] += x.d;
+  });
+  const tt = Math.max(1, T), mxw = Math.max(1, ...dw), mxs = Math.max(1, ...Object.values(bs));
+  const days = [...Array(14)].map((_, i) => {
+    const d = /* @__PURE__ */ new Date();
+    d.setDate(d.getDate() - 13 + i);
+    return [d, m[dk(d)] || 0];
+  }), mx = Math.max(1, ...days.map((x) => x[1])), act = Object.keys(m).length;
+  const f = (t) => new Date(t).toLocaleDateString(void 0, { month: "short", day: "numeric" });
+  return '<h1>Weekly Analytics</h1><p class="sub">'.concat(f(ws), " \u2013 ").concat(f(ws + 6 * 864e5), ' \xB7 Monday to Sunday, resets every Monday.</p>\n<div class="grid"><div class="card stat s3"><b>').concat(streak(), "d</b><span>Current streak \xB7 best ").concat(best(), 'd</span></div><div class="card stat s2"><b>').concat(hm(T), '</b><span>Total time \xB7 this week</span></div><div class="card stat s1"><b>').concat(n ? hm(T / n) : "0m", '</b><span>Avg session \xB7 this week</span></div><div class="card stat s4"><b>').concat(W.filter((x) => x.y === "auto").length, '</b><span>Pomodoros \xB7 this week</span></div></div>\n<div class="card" style="margin-bottom:14px"><b>14-day activity</b> <span class="mu">\xB7 ').concat(act, ' active days</span><br><br><div class="bars">').concat(days.map(([d, v]) => '<div title="'.concat(hm(v), '"><i style="height:').concat(v / mx * 110, 'px"></i>').concat(d.getDate(), "</div>")).join(""), '</div></div>\n<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><b>Subject breakdown</b> <span class="mu">\xB7 this week</span><br><br>').concat(Object.entries(bs).map(([k, v]) => "<div>".concat(esc(sub(k).name), ' <span class="mu" style="float:right">').concat(hm(v), '</span></div><div class="pb"><i style="width:').concat(v / mxs * 100, "%;background:").concat(sub(k).color, '"></i></div>')).join(""), '</div>\n<div class="card"><b>Time of day</b> <span class="mu">\xB7 this week</span><br><br>').concat(["Morning", "Afternoon", "Evening", "Night"].map((l, i) => "<div>".concat(l, '<span class="mu" style="float:right">').concat(Math.round(tod[i] / tt * 100), '%</span></div><div class="pb"><i style="width:').concat(tod[i] / tt * 100, '%;background:#38bdf8"></i></div>')).join(""), '</div>\n<div class="card"><b>Day of week</b> <span class="mu">\xB7 Mon\u2013Sun</span><br><br><div class="bars" style="height:120px">').concat(dw.map((v, i) => '<div title="'.concat(hm(v), '"><i style="height:').concat(v / mxw * 90, 'px"></i>').concat("MTWTFSS"[i], "</div>")).join(""), "</div></div></div>");
+}
+function alltime() {
+  const T = total(), m = dayTot(), ks = Object.keys(m), h = Array(24).fill(0), s0 = (/* @__PURE__ */ new Date()).setHours(0, 0, 0, 0);
+  S.sessions.forEach((x) => {
+    let a = Math.max(x.t - x.d * 1e3, s0);
+    const e = Math.min(x.t, s0 + 864e5);
+    while (a < e) {
+      const d2 = new Date(a), nx = Math.min(e, new Date(d2.getFullYear(), d2.getMonth(), d2.getDate(), d2.getHours() + 1).getTime());
+      h[d2.getHours()] += (nx - a) / 1e3;
+      a = nx;
+    }
+  });
+  const W = 700, H = 250, L = 52, Rr = 14, Tp = 16, B = 32, mx = Math.max(1, ...h), X = (i) => L + i * (W - L - Rr) / 23, Y = (v) => Tp + (1 - v / mx) * (H - Tp - B), P = h.map((v, i) => [X(i), Y(v)]), cl = (y) => Math.min(H - B, Math.max(Tp, y));
+  let d = "M" + P[0];
+  for (let i = 0; i < 23; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(23, i + 2)];
+    d += "C".concat(p1[0] + (p2[0] - p0[0]) / 6, ",").concat(cl(p1[1] + (p2[1] - p0[1]) / 6), " ").concat(p2[0] - (p3[0] - p1[0]) / 6, ",").concat(cl(p2[1] - (p3[1] - p1[1]) / 6), " ").concat(p2);
+  }
+  const TD = h.reduce((p, c) => p + c, 0), pk = h.indexOf(Math.max(...h)), hl = (i) => (i % 12 || 12) + (i < 12 ? " AM" : " PM"), bd = Math.max(0, ...Object.values(m));
+  const svg = '<svg class="lg" viewBox="0 0 '.concat(W, " ").concat(H, '"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".5"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>\n').concat([0, 0.5, 1].map((q) => '<line x1="'.concat(L, '" x2="').concat(W - Rr, '" y1="').concat(Y(mx * q), '" y2="').concat(Y(mx * q), '" stroke="#24264a"/><text x="').concat(L - 6, '" y="').concat(Y(mx * q) + 4, '" text-anchor="end" font-size="11" fill="#8b8fb8">').concat(hm(mx * q), "</text>")).join(""), '\n<path d="').concat(d, "L").concat(X(23), ",").concat(H - B, "L").concat(X(0), ",").concat(H - B, 'Z" fill="url(#ag)"/><path d="').concat(d, '" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>\n').concat(P.map((p, i) => '<circle cx="'.concat(p[0], '" cy="').concat(p[1], '" r="').concat(i === pk && TD ? 5 : 3, '" fill="').concat(i === pk && TD ? "#38bdf8" : "#c4b5fd", '"><title>').concat(hl(i), " \xB7 ").concat(hm(h[i]), "</title></circle>")).join(""), "\n").concat([0, 3, 6, 9, 12, 15, 18, 21].map((i) => '<text x="'.concat(X(i), '" y="').concat(H - 10, '" text-anchor="middle" font-size="11" fill="#8b8fb8">').concat(hl(i).replace(" ", ""), "</text>")).join(""), "</svg>");
+  return '<h1>All-Time Activity</h1><p class="sub">Everything you have ever logged, since you started.</p>\n<div class="grid"><div class="card stat s2"><b>'.concat(hm(T), '</b><span>All-time study</span></div><div class="card stat s1"><b>').concat(S.sessions.length, '</b><span>Sessions</span></div><div class="card stat s4"><b>').concat(ks.length, '</b><span>Active days</span></div><div class="card stat s3"><b>').concat(ks.length ? hm(T / ks.length) : "0m", '</b><span>Avg per active day</span></div><div class="card stat s1"><b>').concat(hm(bd), '</b><span>Best day</span></div><div class="card stat s2"><b>').concat(TD ? hl(pk) : "\u2014", '</b><span>Peak hour today</span></div></div>\n<div class="card"><b>How you work through today</b> <span class="mu">\xB7 ').concat(hm(TD), " studied today, by hour</span><br><br>").concat(TD ? svg : '<div class="empty">No study logged yet today.</div>', "</div>");
+}
+const PK = ["name", "nick", "bd", "gender", "school", "stream", "exam", "year", "edate", "wgoal", "city", "phone", "goal", "bio"];
+function collect() {
+  const p = S.profile;
+  PK.forEach((k) => {
+    const e = $("#pf_" + k);
+    if (e) p[k] = e.value.trim();
+  });
+  if (!p.name) p.name = user.name;
+  S.name = displayName();
+}
+function saveProf() {
+  collect();
+  if (user) {
+    user.name = S.profile.name;
+    const A = getA(), a = A.find((x) => x.id === user.id);
+    if (a) {
+      a.name = S.profile.name;
+      try {
+        localStorage.setItem(AK, JSON.stringify(A));
+      } catch (e) {
+      }
+    }
+  }
+  save();
+  render();
+  alert("Profile saved \u2714");
+}
+function profile() {
+  const p = S.profile, A = age(p.bd), dl = p.edate ? Math.ceil((/* @__PURE__ */ new Date(p.edate + "T00:00") - (/* @__PURE__ */ new Date()).setHours(0, 0, 0, 0)) / 864e5) : null, wg = +p.wgoal || 0, wh = weekMin() / 3600;
+  const f = (k, l, t, ph) => '<label class="mu">'.concat(l, '<br><input id="pf_').concat(k, '" type="').concat(t || "text", '" value="').concat(esc(p[k] || ""), '" placeholder="').concat(ph || "", '" style="width:100%"></label>');
+  return '<h1>My Profile</h1><p class="sub">Your personal details \u2014 stored only on this device.</p>\n<div class="card row" style="margin-bottom:14px;gap:18px"><div class="av">'.concat(p.photo ? '<img src="'.concat(p.photo, '">') : esc((displayName()[0] || "?").toUpperCase()), '</div><div style="flex:1;min-width:180px"><h2 style="margin:0">').concat(esc(p.name || ""), '</h2><div class="mu">').concat(esc(user ? user.email : ""), '</div><div class="chips"><div class="chip">LEVEL<b>Lv ').concat(lvl(), '</b></div><div class="chip">AGE<b>').concat(A === "" ? "\u2014" : A, '</b></div><div class="chip">EXAM YEAR<b>').concat(esc(p.year || "\u2014"), "</b></div>").concat(dl !== null ? '<div class="chip">DAYS LEFT<b>'.concat(dl >= 0 ? dl : "Done", "</b></div>") : "", '</div></div>\n<div><label class="b o">\u{1F4F7} Photo<input type="file" accept="image/*" id="pfp" style="display:none"></label> ').concat(p.photo ? '<button class="b o sm" data-a="rmphoto">Remove</button>' : "", '</div></div>\n<div class="card"><div class="grid">').concat(f("name", "Full name")).concat(f("nick", "Display name", "text", "Shown on dashboard")).concat(f("bd", "Birthday", "date")).concat(f("gender", "Gender", "text", "optional")).concat(f("school", "School")).concat(f("stream", "Stream / subjects", "text", "e.g. Combined Maths")).concat(f("exam", "Exam", "text", "e.g. G.C.E. A/L")).concat(f("year", "Exam year", "number", "2027")).concat(f("edate", "Exam date", "date")).concat(f("wgoal", "Weekly goal (hours)", "number", "20")).concat(f("city", "City / district")).concat(f("phone", "Phone", "tel"), '</div>\n<label class="mu">Goal / target<br><input id="pf_goal" value="').concat(esc(p.goal || ""), '" placeholder="e.g. 3 A passes" style="width:100%;margin-bottom:10px"></label>\n<label class="mu">About me<br><textarea id="pf_bio" rows="3" style="width:100%">').concat(esc(p.bio || ""), "</textarea></label>\n").concat(wg ? '<p class="mu" style="margin-bottom:0">Weekly goal: '.concat(hm(weekMin()), " of ").concat(wg, 'h</p><div class="pb"><i style="width:').concat(Math.min(100, wh / wg * 100), '%;background:#10b981"></i></div>') : "", '\n<div class="row" style="margin-top:12px"><button class="b g" data-a="saveprof">Save profile</button></div></div>');
+}
+const LBD = { c: {}, err: "", busy: false, v: 0 };
+const lbOn = () => !!(LB.pid && LB.key), LBU = () => "https://firestore.googleapis.com/v1/projects/".concat(LB.pid, "/databases/(default)/documents/weeks");
+const mdl = (r) => '<span class="md">'.concat([["1", "#facc15", "#8a6a00", r.g], ["2", "#dbe2ea", "#5b6676", r.s], ["3", "#d98a4a", "#6b3a12", r.b]].map(([n, c, d, k]) => '<span class="mi"><span class="mc" style="background:'.concat(c, ";color:").concat(d, ";border-color:").concat(d, '">').concat(n, "</span>").concat(k || 0, "</span>")).join(""), "</span>"), pav = (r) => r.pic ? '<img src="'.concat(r.pic, '">') : esc((r.name[0] || "?").toUpperCase());
+const thumb = (u) => new Promise((ok) => {
+  if (!u) return ok("");
+  const i = new Image();
+  i.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 72;
+    c.getContext("2d").drawImage(i, 0, 0, 72, 72);
+    ok(c.toDataURL("image/jpeg", 0.7));
+  };
+  i.onerror = () => ok("");
+  i.src = u;
+});
+const wkId = (w) => dk(new Date(w));
+function wkScore(w) {
+  const W = S.sessions.filter((x) => x.t >= w && x.t < w + 6048e5), days = {};
+  let t = 0;
+  W.forEach((x) => {
+    t += x.d;
+    days[dk(x.t)] = (days[dk(x.t)] || 0) + x.d;
+  });
+  const m = Math.floor(t / 60);
+  return { min: m, pts: m + 10 * Object.values(days).filter((v) => v >= 1800).length };
+}
+async function lbPush(w) {
+  const r = wkScore(w);
+  if (!r.min) return;
+  const pic = await thumb(S.profile.photo), L = S.lb, f = { g: { integerValue: String(L.g) }, s: { integerValue: String(L.s) }, b: { integerValue: String(L.b) }, pic: { stringValue: pic }, name: { stringValue: displayName() }, min: { integerValue: String(r.min) }, pts: { integerValue: String(r.pts) }, t: { integerValue: String(Date.now()) } };
+  const res = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users/").concat(user.id, "?key=").concat(LB.key, "&") + ["name", "min", "pts", "t", "g", "s", "b", "pic"].map((k) => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
+  if (!res.ok) throw new Error("push " + res.status);
+}
+async function lbGet(w) {
+  const res = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users?pageSize=300&key=").concat(LB.key));
+  if (!res.ok) throw new Error("load " + res.status);
+  const j = await res.json(), n = (x) => +(x && x.integerValue || 0);
+  return (j.documents || []).map((d) => {
+    const f = d.fields || {};
+    return { id: d.name.split("/").pop(), name: f.name && f.name.stringValue || "Student", min: n(f.min), pts: n(f.pts), t: n(f.t), g: n(f.g), s: n(f.s), b: n(f.b), pic: f.pic && f.pic.stringValue || "" };
+  }).sort((a, b) => b.pts - a.pts || b.min - a.min || (a.id < b.id ? -1 : 1));
+}
+let lbT;
+function lbSoon() {
+  if (!lbOn() || !user) return;
+  clearTimeout(lbT);
+  lbT = setTimeout(async () => {
+    try {
+      const w = weekStart();
+      await lbPush(w);
+      if (Date.now() < w + 864e5) await lbPush(w - 6048e5);
+    } catch (e) {
+    }
+  }, 3e3);
+}
+async function lbAward() {
+  if (!lbOn() || !user || !navigator.onLine) return;
+  const w0 = weekStart();
+  let ch = false;
+  for (let i = 1; i <= 4; i++) {
+    const w = w0 - i * 6048e5, id = wkId(w);
+    if (Date.now() < w + 6048e5 || S.lb.done[id] !== void 0) continue;
+    try {
+      const rows = await lbGet(w), k = rows.findIndex((r) => r.id === user.id), mk = k >= 0 && k < 3 && rows[k].pts > 0 ? k + 1 : 0;
+      S.lb.done[id] = mk;
+      if (mk) S.lb[["", "g", "s", "b"][mk]]++;
+      ch = true;
+    } catch (e) {
+      break;
+    }
+  }
+  if (ch) {
+    save();
+    render();
+    lbSoon();
+  }
+}
+async function lbLoad() {
+  if (LBD.busy) return;
+  LBD.busy = true;
+  const w = weekStart() - LBD.v * 6048e5;
+  try {
+    if (LBD.v === 0) {
+      await lbPush(w);
+    }
+    rowsFix(await lbGet(w), w);
+  } catch (e) {
+    LBD.err = "Could not reach the leaderboard. Check your internet and tap Refresh.";
+  }
+  LBD.busy = false;
+  if (page === "lead") render();
+}
+function rowsFix(r, w) {
+  LBD.c[wkId(w)] = r;
+}
+function lead() {
+  const w = weekStart() - LBD.v * 6048e5, id = wkId(w), rows = LBD.c[id], f = (t) => new Date(t).toLocaleDateString(void 0, { month: "short", day: "numeric" });
+  if (!lbOn()) return '<h1>Leaderboard</h1><div class="card"><b>Leaderboard not set up yet</b><p class="mu">The leaderboard needs a free online database so every user can see the same scores. Follow LEADERBOARD-SETUP.md, then paste your Firebase project ID and API key into the file config.js and rebuild the app.</p></div>';
+  if (!rows && !LBD.busy && !LBD.err) lbLoad();
+  const me = user && user.id, medal = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
+  return '<h1>Leaderboard</h1><p class="sub">'.concat(f(w), " \u2013 ").concat(f(w + 6 * 864e5), " \xB7 Monday to Sunday \xB7 ").concat(LBD.v ? "final results" : "live", '</p>\n<div class="row" style="margin-bottom:12px"><button class="b ').concat(LBD.v ? "o" : "", '" data-a="lbv" data-v="0">This week</button><button class="b ').concat(LBD.v ? "" : "o", '" data-a="lbv" data-v="1">Last week</button><button class="b o" data-a="lbref">\u27F3 Refresh</button></div>\n').concat(LBD.err ? '<div class="card"><p style="color:#f87171">'.concat(LBD.err, "</p></div>") : !rows ? '<div class="card"><p class="mu">Loading\u2026</p></div>' : !rows.length ? '<div class="card"><p class="mu">No scores yet this week. Start studying!</p></div>' : '<div class="pod">'.concat(rows.slice(0, 3).map((r, i) => '<div class="pd p'.concat(i, '"><div class="ph c').concat(i, '"><small>').concat(["1st", "2nd", "3rd"][i], ' Rank</small><div class="pa">').concat(pav(r), '</div></div><b class="nm">').concat(esc(r.name)).concat(r.id === me ? " (you)" : "", '</b><div class="mu" style="font-size:12px">').concat(hm(r.min * 60), '</div><b class="pp" style="font-size:13px">').concat(r.pts, ' pts</b><div style="margin-top:6px">').concat(mdl(r), "</div></div>")).join(""), '</div>\n<div class="card">').concat(rows.slice(3).map((r, i) => '<div class="lr" style="'.concat(r.id === me ? "background:#a78bfa22;" : "", '"><div style="width:26px;text-align:center" class="mu"><b>').concat(i + 4, '</b></div><div class="pa">').concat(pav(r), '</div><div style="flex:1;min-width:0"><b>').concat(esc(r.name)).concat(r.id === me ? " (you)" : "", '</b><div class="mu" style="font-size:12px">').concat(hm(r.min * 60), " studied</div></div>").concat(mdl(r), '<b style="margin-left:6px">').concat(r.pts, "</b></div>")).join("") || '<span class="mu">Only the top 3 so far.</span>', "</div>"), '\n<p class="mu" style="font-size:12px">Points = 1 per minute studied + 10 for every day with 30+ minutes. Medals (gold, silver, bronze) are awarded to the top 3 at Sunday midnight (Monday 00:00). Your scores upload when you open the app online.</p>');
+}
+function blkSync() {
+  if (!BL || !S.block) return;
+  const act = S.block.on && S.block.pk.length && (S.run || S.f.end && S.f.mode === "focus"), until = act ? S.run ? Date.now() + 108e5 : S.f.end : 0, k = JSON.stringify([!!act, S.block.pk, S.run ? 1 : S.f.end]);
+  if (k === _bs) return;
+  _bs = k;
+  try {
+    BL.setBlocking({ packages: act ? S.block.pk : [], until: String(until) }).catch(() => {
+    });
+  } catch (e) {
+  }
+}
+setInterval(() => {
+  _bs = "";
+  blkSync();
+}, 6e5);
+document.addEventListener("visibilitychange", () => {
+  try {
+    if (!document.hidden && BL && page === "blk") {
+      BL.isEnabled().then((r) => {
+        BLK.en = r.enabled;
+        render();
+      }).catch(() => {
+      });
+    }
+  } catch (e) {
+  }
+});
+function blk() {
+  const b = S.block;
+  if (!BL) return '<h1>App Blocker</h1><div class="card"><b>Works only in the installed Android app.</b><p class="mu">Install the APK on your phone to block distracting apps while a timer runs.</p></div>';
+  if (BLK.apps === null && !BLK.busy) {
+    BLK.busy = 1;
+    try {
+      BL.getApps().then((r) => {
+        BLK.apps = r.apps.sort((x, y) => x.name.localeCompare(y.name));
+        BLK.busy = 0;
+        if (page === "blk") render();
+      }).catch(() => {
+        BLK.apps = [];
+        BLK.busy = 0;
+      });
+      BL.isEnabled().then((r) => {
+        BLK.en = r.enabled;
+        if (page === "blk") render();
+      }).catch(() => {
+      });
+    } catch (e) {
+      BLK.apps = [];
+      BLK.busy = 0;
+    }
+  }
+  return '<h1>App Blocker</h1><p class="sub">While your Focus Timer (study phase) or a Subject Timer is running, the apps you tick are sent back to the home screen.</p>\n<div class="card" style="margin-bottom:14px"><b>1. Allow Binu Focus Block</b><p class="mu">'.concat(BLK.en ? "\u2705 Permission is on." : "\u26A0\uFE0F Permission is off. Tap below, open \u201CBinu Focus Block\u201D (it may be under Installed or Downloaded apps) and turn it on. Android shows a warning; the app only checks which app is open.", "</p>").concat(BLK.en ? "" : '<button class="b" data-a="blkset">Open Accessibility settings</button>', '</div>\n<div class="card" style="margin-bottom:14px"><div class="row"><div style="flex:1"><b>2. Block during timers</b><div class="mu">').concat(b.pk.length, ' app(s) selected</div></div><button class="b ').concat(b.on ? "r" : "g", '" data-a="blkon">').concat(b.on ? "Turn off" : "Turn on", '</button></div></div>\n<div class="card"><b>3. Choose apps</b><div class="row" style="margin:8px 0"><button class="b o sm" data-a="blksoc">Select common social apps</button><button class="b o sm" data-a="blkclr">Clear</button></div>\n<div style="max-height:420px;overflow:auto">').concat(BLK.apps === null ? '<p class="mu">Loading apps\u2026</p>' : BLK.apps.map((x) => '<label class="pl"><input type="checkbox" data-a="blkpk" data-v="'.concat(esc(x.pkg), '" ').concat(b.pk.includes(x.pkg) ? "checked" : "", "><span>").concat(esc(x.name), "</span></label>")).join(""), '</div></div>\n<p class="mu" style="font-size:12px">Blocking ends automatically when the timer stops or the Pomodoro finishes, and never lasts more than 3 hours without the app renewing it. You can always turn the permission off in Android settings.</p>');
+}
+function goalCard() {
+  const g = +S.profile.wgoal || 0;
+  if (!g) return '<div class="card" style="margin-bottom:14px"><b>Weekly goal</b><p class="mu">Set how many hours you want to study each week.</p><button class="b sm" data-a="go" data-v="prof">Set a weekly goal</button></div>';
+  const done = weekMin(), goal = g * 3600, pct = Math.min(100, Math.round(done / goal * 100)), left = Math.max(0, goal - done), dl = 7 - ((/* @__PURE__ */ new Date()).getDay() + 6) % 7, ok = pct >= 100;
+  return '<div class="card" style="margin-bottom:14px"><div class="row"><b style="flex:1">Weekly goal</b><b style="color:'.concat(ok ? "#34d399" : "#a78bfa", '">').concat(pct, '%</b></div><div class="mu">').concat(hm(done), " of ").concat(g, 'h studied this week</div><div class="pb" style="height:14px;margin:8px 0"><i style="width:').concat(pct, "%;background:").concat(ok ? "#10b981" : "linear-gradient(90deg,#a78bfa,#34d399)", '"></i></div><div class="row" style="justify-content:space-between"><b style="color:').concat(left ? "#fbbf24" : "#34d399", '">').concat(left ? hm(left) + " pending" : "Goal reached!", '</b><span class="mu" style="font-size:12px">').concat(left ? "\u2248 " + hm(left / dl) + " / day \xB7 " + dl + " day" + (dl > 1 ? "s" : "") + " left" : "", "</span></div></div>");
+}
+function sess() {
+  const l = [...S.sessions].sort((a, b) => b.t - a.t).slice(0, 200);
+  return '<h1>Sessions & Backup</h1><p class="sub">All data is stored in this browser on your device \u2014 no internet needed.</p>\n<div class="card row" style="margin-bottom:14px"><button class="b" data-a="exp">\u2B07 Export backup</button><label class="b o">\u2B06 Import backup<input type="file" accept=".json" id="imp" style="display:none"></label><button class="b r" data-a="wipe">Reset all data</button></div>\n<div class="card">'.concat(l.length ? "<table><tr><th>When</th><th>Subject</th><th>Type</th><th>Time</th><th>Note</th><th></th></tr>".concat(l.map((x) => "<tr><td>".concat(new Date(x.t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), '</td><td><span class="dot" style="background:').concat(sub(x.s).color, '"></span>').concat(esc(sub(x.s).name), '</td><td><span class="tag ').concat(x.y, '">').concat(x.y === "auto" ? "automatic" : x.y === "timer" ? "stopwatch" : "manual", "</span></td><td>").concat(hm(x.d), '</td><td class="mu">').concat(esc(x.n), '</td><td><button class="b o sm" data-a="dels" data-v="').concat(x.id, '">\u2715</button></td></tr>')).join(""), "</table>") : '<div class="empty">No sessions yet.</div>', "</div>");
+}
+function tick() {
+  const f = S.f;
+  if (f.end && fLeft() <= 0) {
+    fDone();
+    return;
+  }
+  const a = $("#fT");
+  if (a) {
+    const L = fLeft();
+    a.textContent = clk(L);
+    const r2 = $("#ring");
+    if (r2) r2.style.strokeDashoffset = 804 * (1 - L / modeSec(f.mode));
+  }
+  const r = $("#rT");
+  if (r && S.run) r.textContent = clk((Date.now() - S.run.start) / 1e3);
+  document.title = f.end ? clk(fLeft()) + " \xB7 Binu Tracker" : S.run ? clk((Date.now() - S.run.start) / 1e3) + " \xB7 Binu Tracker" : "Binu Tracker";
+}
+setInterval(tick, 500);
+function stopRun() {
+  if (!S.run) return;
+  addSession(S.run.s, (Date.now() - S.run.start) / 1e3, "timer", "", Date.now());
+  S.run = null;
+  save();
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === "deln" || b.tagName === "A") e.preventDefault();
+  if (a === "pdone" || a === "blkpk") return;
+  if (a === "go") page = v;
+  else if (a === "mode") return setMode(v);
+  else if (a === "fstart") {
+    S.f.end = Date.now() + S.f.left * 1e3;
+  } else if (a === "fpause") {
+    S.f.left = fLeft();
+    S.f.end = null;
+  } else if (a === "freset") {
+    S.f.left = modeSec(S.f.mode);
+    S.f.end = null;
+  } else if (a === "tstart") {
+    stopRun();
+    S.run = { s: v, start: Date.now() };
+  } else if (a === "tstop") stopRun();
+  else if (a === "adds") {
+    const n = $("#ns").value.trim();
+    if (!n) return;
+    S.subjects.push({ id: uid(), name: n, color: $("#nc").value });
+  } else if (a === "deln") {
+    if (!confirm("Remove subject? Past sessions are kept.")) return;
+    S.subjects = S.subjects.filter((x) => x.id !== v);
+    if (S.run && S.run.s === v) S.run = null;
+    if (!S.subjects.length) S.subjects = def().subjects;
+  } else if (a === "addm") {
+    const d = +$("#mm").value;
+    if (!(d > 0)) return alert("Enter a duration");
+    const st = (/* @__PURE__ */ new Date($("#md").value + "T" + ($("#mt").value || "00:00"))).getTime();
+    addSession($("#ms").value, d * 60, "manual", $("#mn").value, st + d * 6e4);
+    $("#mn").value = "";
+    alert("Session saved \u2714");
+  } else if (a === "wk") wk = v === "0" ? 0 : wk + +v;
+  else if (a === "addp") {
+    const t = $("#pt").value.trim();
+    if (!t) return;
+    S.plans.push({ id: uid(), time: $("#pT").value || "16:00", title: t, s: $("#ps").value, date: $("#pd").value, min: +$("#pm").value || 30, done: false });
+  } else if (a === "pdel") S.plans = S.plans.filter((p) => p.id !== v);
+  else if (a === "dels") S.sessions = S.sessions.filter((x) => x.id !== v);
+  else if (a === "logout") {
+    save();
+    try {
+      localStorage.removeItem(SK);
+    } catch (e2) {
+    }
+    K = "";
+    user = null;
+    S = def();
+    document.body.classList.remove("in");
+    showAuth("in");
+    return;
+  } else if (a === "saveprof") {
+    saveProf();
+    return;
+  } else if (a === "rmphoto") {
+    collect();
+    S.profile.photo = "";
+  } else if (a === "lbref") {
+    LBD.c = {};
+    LBD.err = "";
+  } else if (a === "lbv") {
+    LBD.v = +v;
+  } else if (a === "ptog") {
+    const p = S.plans.find((x) => x.id === v);
+    if (p) p.done = !p.done;
+  } else if (a === "blkon") {
+    S.block.on = !S.block.on;
+  } else if (a === "blksoc") {
+    (BLK.apps || []).forEach((x) => {
+      if (SOC.includes(x.pkg) && !S.block.pk.includes(x.pkg)) S.block.pk.push(x.pkg);
+    });
+  } else if (a === "blkclr") {
+    S.block.pk = [];
+  } else if (a === "blkset") {
+    BL && BL.openSettings();
+    return;
+  } else if (a === "exp") {
+    expo();
+    return;
+  } else if (a === "wipe") {
+    if (!confirm("Delete ALL data?")) return;
+    {
+      const p = S.profile;
+      S = def();
+      S.profile = p;
+    }
+  }
+  save();
+  render();
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.dataset.a === "pdone") {
+    const p = S.plans.find((x) => x.id === t.dataset.v);
+    if (p) p.done = t.checked;
+    save();
+    render();
+  } else if (t.dataset.c === "fs") {
+    S.f.subj = t.value;
+    save();
+  } else if (t.dataset.c === "cfg") {
+    S.cfg[t.dataset.k] = Math.max(1, +t.value || 1);
+    if (!S.f.end && S.f.mode === t.dataset.k) S.f.left = modeSec(t.dataset.k);
+    save();
+    render();
+  } else if (t.dataset.c === "name") {
+    S.name = t.value || "Student";
+    save();
+  } else if (t.id === "pfp" && t.files[0]) {
+    collect();
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas"), q = Math.min(im.width, im.height);
+        c.width = c.height = 256;
+        c.getContext("2d").drawImage(im, (im.width - q) / 2, (im.height - q) / 2, q, q, 0, 0, 256, 256);
+        S.profile.photo = c.toDataURL("image/jpeg", 0.82);
+        save();
+        render();
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(t.files[0]);
+  } else if (t.dataset.a === "blkpk") {
+    const k = S.block.pk.indexOf(t.dataset.v);
+    k < 0 ? S.block.pk.push(t.dataset.v) : S.block.pk.splice(k, 1);
+    save();
+    return;
+  } else if (t.id === "imp") {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d.subjects) throw 0;
+        S = Object.assign(def(), d);
+        S.profile = Object.assign(def().profile, d.profile || {});
+        S.profile.name = S.profile.name || user.name;
+        S.name = displayName();
+        save();
+        render();
+      } catch (x) {
+        alert("Invalid backup file");
+      }
+    };
+    r.readAsText(t.files[0]);
+  }
+});
+async function expo() {
+  const j = JSON.stringify(S), C = window.Capacitor;
+  try {
+    if (C && C.isNativePlatform && C.isNativePlatform()) {
+      const P = C.Plugins, r = await P.Filesystem.writeFile({ path: "binu-tracker-backup.json", data: j, directory: "CACHE", encoding: "utf8" });
+      await P.Share.share({ title: "Binu Tracker backup", url: r.uri });
+      return;
+    }
+  } catch (e) {
+    alert("Export failed: " + e);
+    return;
+  }
+  const l = document.createElement("a");
+  l.href = URL.createObjectURL(new Blob([j], { type: "application/json" }));
+  l.download = "binu-tracker-backup.json";
+  l.click();
+}
+const getA = () => {
+  try {
+    return JSON.parse(localStorage.getItem(AK)) || [];
+  } catch (e) {
+    return [];
+  }
+};
+const hash = (p, s) => {
+  const t = s + p;
+  if (window.crypto && crypto.subtle) return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then((h) => [...new Uint8Array(h)].map((x2) => x2.toString(16).padStart(2, "0")).join(""));
+  let x = 5381;
+  for (const c of t) x = (x * 33 ^ c.charCodeAt(0)) >>> 0;
+  return Promise.resolve("f" + x);
+};
+function showAuth(m) {
+  m = m || (getA().length ? "in" : "up");
+  const up = m === "up", i = 'style="width:100%;margin-bottom:10px"', lb = (t, x) => '<label class="mu" style="font-size:13px">'.concat(t).concat(x, "</label>");
+  $("#auth").innerHTML = '<div class="ab"><div class="ba"><svg viewBox="0 0 1024 1024" width="96" height="96"><use href="#bi"/></svg><h1>Binu<span style="color:#a78bfa">Tracker</span></h1><p>Your focus. Your progress. Every week.</p>\n<ul class="fl"><li>\u23F1 <b>Auto Pomodoro timer</b> that logs sessions for you</li><li>\u{1F4CA} <b>Weekly analytics</b> that reset every Monday</li><li>\u{1F310} <b>All-time activity</b> \u2013 see how you work through a day</li><li>\u{1F4C5} <b>Planner</b>, subject stopwatches &amp; manual entry</li><li>\u{1F512} <b>Private &amp; offline</b> \u2013 data stays on your device</li></ul></div>\n<div class="box card"><h2 style="margin:0 0 4px">'.concat(up ? "Create your account" : "Welcome back \u{1F44B}", '</h2><p class="sub">').concat(up ? "Takes less than a minute \u2014 no internet needed." : "Sign in to continue your study streak.", '</p>\n<div class="tabs" style="display:flex"><button style="flex:1" class="').concat(!up ? "on" : "", '" data-x="mode" data-v="in">Sign in</button><button style="flex:1" class="').concat(up ? "on" : "", '" data-x="mode" data-v="up">Sign up</button></div>\n').concat(up ? lb("Full name", '<input id="an" placeholder="Your name" '.concat(i, ">")) : "").concat(lb("Email", '<input id="ae" type="email" placeholder="you@school.edu" '.concat(i, ">"))).concat(lb("Password", '<div class="pw"><input id="ap" type="password" placeholder="'.concat(up ? "At least 6 characters" : "Password", '"><button type="button" class="eye" data-x="eye">\u{1F441}</button></div>'))).concat(up ? lb("Confirm password", '<input id="ac" type="password" placeholder="Repeat password" '.concat(i, ">")) : "", '\n<div id="aerr" style="color:#f87171;min-height:20px;font-size:13px"></div><button class="b" style="width:100%" data-x="go" data-v="').concat(m, '">').concat(up ? "Create account" : "Sign in", '</button>\n<p class="mu" style="font-size:12px;text-align:center">Accounts and data are stored only on this device. A forgotten password cannot be recovered \u2014 use Export backup regularly.</p></div></div>');
+}
+$("#auth").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-x]");
+  if (!b) return;
+  const m = b.dataset.v;
+  if (b.dataset.x === "eye") {
+    document.querySelectorAll("#ap,#ac").forEach((x) => x.type = x.type === "password" ? "text" : "password");
+    return;
+  }
+  if (b.dataset.x === "mode") return showAuth(m);
+  const em = $("#ae").value.trim().toLowerCase(), pw = $("#ap").value, er = (t) => {
+    $("#aerr").textContent = t;
+  }, A = getA();
+  if (!/^\S+@\S+\.\S+$/.test(em)) return er("Enter a valid email");
+  if (m === "up") {
+    const nm = $("#an").value.trim();
+    if (!nm) return er("Enter your name");
+    if (pw.length < 6) return er("Password must be at least 6 characters");
+    if (pw !== $("#ac").value) return er("Passwords do not match");
+    if (A.some((a2) => a2.email === em)) return er("Account already exists \u2014 please sign in");
+    const salt = uid() + uid(), a = { id: uid() + uid(), name: nm, email: em, salt, h: await hash(pw, salt) };
+    A.push(a);
+    try {
+      localStorage.setItem(AK, JSON.stringify(A));
+    } catch (x) {
+      return er("Storage unavailable");
+    }
+    enter(a);
+  } else {
+    const a = A.find((x) => x.email === em);
+    if (!a || a.h !== await hash(pw, a.salt)) return er("Wrong email or password");
+    enter(a);
+  }
+});
+$("#auth").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const g = $("#auth [data-x=go]");
+    if (g) g.click();
+  }
+});
+function enter(a) {
+  K = "binu_data_" + a.id;
+  user = a;
+  S = load();
+  S.profile.name = S.profile.name || a.name;
+  S.name = displayName();
+  try {
+    localStorage.setItem(SK, a.id);
+  } catch (e) {
+  }
+  document.body.classList.add("in");
+  page = "dash";
+  save();
+  render();
+  lbSoon();
+  setTimeout(lbAward, 2500);
+}
+function boot() {
+  let id = null;
+  try {
+    id = localStorage.getItem(SK);
+  } catch (e) {
+  }
+  const a = getA().find((x) => x.id === id);
+  if (a) enter(a);
+  else showAuth();
+}
+boot();
+</script></body></html>
