@@ -79,11 +79,26 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 const LB = typeof LB_CFG !== "undefined" && LB_CFG && LB_CFG.pid && LB_CFG.key ? LB_CFG : { pid: "", key: "" };
-var BL = null;
-try {
-  if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) BL = Capacitor.registerPlugin("Blocker");
-} catch (e) {
+var BL = null, BLDBG = "";
+function getBL() {
+  try {
+    const C = window.Capacitor;
+    if (!C) { BLDBG = "Capacitor not found"; return null; }
+    const plat = C.getPlatform ? C.getPlatform() : (C.platform || "?");
+    const nat = (C.isNativePlatform && C.isNativePlatform()) || C.isNative === true || (plat && plat !== "web" && plat !== "?");
+    if (!nat) { BLDBG = "platform: " + plat; return null; }
+    let p = C.Plugins && C.Plugins.Blocker;
+    if (!p && C.registerPlugin) p = C.registerPlugin("Blocker");
+    if (!p) { BLDBG = "Blocker plugin missing in this build"; return null; }
+    BLDBG = "";
+    return p;
+  } catch (e) {
+    BLDBG = String(e && e.message || e);
+    return null;
+  }
 }
+BL = getBL();
+window.addEventListener("load", () => { if (!BL) { BL = getBL(); if (BL && typeof render === "function") try { render(); } catch (e) {} } });
 var _bs = "", BLK = { apps: null, en: null, busy: 0 };
 const SOC = ["com.facebook.katana", "com.facebook.lite", "com.facebook.orca", "com.instagram.android", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.google.android.youtube", "com.whatsapp", "org.telegram.messenger", "com.snapchat.android", "com.twitter.android", "com.reddit.frontpage", "com.pinterest", "com.discord"];
 const AK = "binu_accounts_v1", SK = "binu_session_v1";
@@ -341,17 +356,18 @@ function profile() {
   const f = (k, l, t, ph) => '<label class="mu">'.concat(l, '<br><input id="pf_').concat(k, '" type="').concat(t || "text", '" value="').concat(esc(p[k] || ""), '" placeholder="').concat(ph || "", '" style="width:100%"></label>');
   return '<h1>My Profile</h1><p class="sub">Your personal details \u2014 stored only on this device.</p>\n<div class="card row" style="margin-bottom:14px;gap:18px"><div class="av">'.concat(p.photo ? '<img src="'.concat(p.photo, '">') : esc((displayName()[0] || "?").toUpperCase()), '</div><div style="flex:1;min-width:180px"><h2 style="margin:0">').concat(esc(p.name || ""), '</h2><div class="mu">').concat(esc(user ? user.email : ""), '</div><div class="chips"><div class="chip">LEVEL<b>Lv ').concat(lvl(), '</b></div><div class="chip">AGE<b>').concat(A === "" ? "\u2014" : A, '</b></div><div class="chip">EXAM YEAR<b>').concat(esc(p.year || "\u2014"), "</b></div>").concat(dl !== null ? '<div class="chip">DAYS LEFT<b>'.concat(dl >= 0 ? dl : "Done", "</b></div>") : "", '</div></div>\n<div><label class="b o">\u{1F4F7} Photo<input type="file" accept="image/*" id="pfp" style="display:none"></label> ').concat(p.photo ? '<button class="b o sm" data-a="rmphoto">Remove</button>' : "", '</div></div>\n<div class="card"><div class="grid">').concat(f("name", "Full name")).concat(f("nick", "Display name", "text", "Shown on dashboard")).concat(f("bd", "Birthday", "date")).concat(f("gender", "Gender", "text", "optional")).concat(f("school", "School")).concat(f("stream", "Stream / subjects", "text", "e.g. Combined Maths")).concat(f("exam", "Exam", "text", "e.g. G.C.E. A/L")).concat(f("year", "Exam year", "number", "2027")).concat(f("edate", "Exam date", "date")).concat(f("wgoal", "Weekly goal (hours)", "number", "20")).concat(f("city", "City / district")).concat(f("phone", "Phone", "tel"), '</div>\n<label class="mu">Goal / target<br><input id="pf_goal" value="').concat(esc(p.goal || ""), '" placeholder="e.g. 3 A passes" style="width:100%;margin-bottom:10px"></label>\n<label class="mu">About me<br><textarea id="pf_bio" rows="3" style="width:100%">').concat(esc(p.bio || ""), "</textarea></label>\n").concat(wg ? '<p class="mu" style="margin-bottom:0">Weekly goal: '.concat(hm(weekMin()), " of ").concat(wg, 'h</p><div class="pb"><i style="width:').concat(Math.min(100, wh / wg * 100), '%;background:#10b981"></i></div>') : "", '\n<div class="row" style="margin-top:12px"><button class="b g" data-a="saveprof">Save profile</button></div></div>');
 }
-const LBD = { c: {}, err: "", busy: false, v: 0 };
+const LBD = { c: {}, err: "", warn: "", busy: false, v: 0 };
 const lbOn = () => !!(LB.pid && LB.key), LBU = () => "https://firestore.googleapis.com/v1/projects/".concat(LB.pid, "/databases/(default)/documents/weeks");
-const mdl = (r) => '<span class="md">'.concat([["1", "#facc15", "#8a6a00", r.g], ["2", "#dbe2ea", "#5b6676", r.s], ["3", "#d98a4a", "#6b3a12", r.b]].map(([n, c, d, k]) => '<span class="mi"><span class="mc" style="background:'.concat(c, ";color:").concat(d, ";border-color:").concat(d, '">').concat(n, "</span>").concat(k || 0, "</span>")).join(""), "</span>"), pav = (r) => r.pic ? '<img src="'.concat(r.pic, '">') : esc((r.name[0] || "?").toUpperCase());
+const mdl = (r) => '<span class="md">'.concat([["1", "#facc15", "#8a6a00", r.g], ["2", "#dbe2ea", "#5b6676", r.s], ["3", "#d98a4a", "#6b3a12", r.b]].map(([n, c, d, k]) => '<span class="mi"><span class="mc" style="background:'.concat(c, ";color:").concat(d, ";border-color:").concat(d, '">').concat(n, "</span>").concat(k || 0, "</span>")).join(""), "</span>"), pav = (r) => { const pc = r.pic || (user && r.id === user.id && S.profile.photo) || ""; return pc ? '<img src="'.concat(pc, '">') : esc((r.name[0] || "?").toUpperCase()); };
 const thumb = (u) => new Promise((ok) => {
   if (!u) return ok("");
   const i = new Image();
   i.onload = () => {
     const c = document.createElement("canvas");
-    c.width = c.height = 72;
-    c.getContext("2d").drawImage(i, 0, 0, 72, 72);
-    ok(c.toDataURL("image/jpeg", 0.7));
+    c.width = c.height = 96;
+    const m = Math.min(i.width, i.height), sx = (i.width - m) / 2, sy = (i.height - m) / 2;
+    c.getContext("2d").drawImage(i, sx, sy, m, m, 0, 0, 96, 96);
+    ok(c.toDataURL("image/jpeg", 0.75));
   };
   i.onerror = () => ok("");
   i.src = u;
@@ -372,7 +388,15 @@ async function lbPush(w) {
   if (!r.min) return;
   const pic = await thumb(S.profile.photo), L = S.lb, f = { g: { integerValue: String(L.g) }, s: { integerValue: String(L.s) }, b: { integerValue: String(L.b) }, pic: { stringValue: pic }, name: { stringValue: displayName() }, min: { integerValue: String(r.min) }, pts: { integerValue: String(r.pts) }, t: { integerValue: String(Date.now()) } };
   const res = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users/").concat(user.id, "?key=").concat(LB.key, "&") + ["name", "min", "pts", "t", "g", "s", "b", "pic"].map((k) => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
+  if (!res.ok && pic) {
+    delete f.pic;
+    const res2 = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users/").concat(user.id, "?key=").concat(LB.key, "&") + ["name", "min", "pts", "t", "g", "s", "b"].map((k) => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
+    if (!res2.ok) throw new Error("push " + res2.status);
+    LBD.warn = "Your score uploaded but your photo was rejected (code " + res.status + "). Re-publish the Firestore rules from LEADERBOARD-SETUP.md.";
+    return;
+  }
   if (!res.ok) throw new Error("push " + res.status);
+  LBD.warn = "";
 }
 async function lbGet(w) {
   const res = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users?pageSize=300&key=").concat(LB.key));
@@ -391,8 +415,9 @@ function lbSoon() {
     try {
       const w = weekStart();
       await lbPush(w);
-      if (Date.now() < w + 864e5) await lbPush(w - 6048e5);
+      await lbPush(w - 6048e5);
     } catch (e) {
+      LBD.warn = "Could not upload your score (" + (e && e.message || e) + ").";
     }
   }, 3e3);
 }
@@ -423,12 +448,14 @@ async function lbLoad() {
   LBD.busy = true;
   const w = weekStart() - LBD.v * 6048e5;
   try {
-    if (LBD.v === 0) {
+    try {
       await lbPush(w);
+    } catch (e) {
+      LBD.warn = "Could not upload your score (" + (e && e.message || e) + "). " + (/403|400/.test(String(e)) ? "Re-publish the Firestore rules from LEADERBOARD-SETUP.md." : "Check your internet.");
     }
     rowsFix(await lbGet(w), w);
   } catch (e) {
-    LBD.err = "Could not reach the leaderboard. Check your internet and tap Refresh.";
+    LBD.err = /load \d+/.test(String(e)) ? "Leaderboard error (" + e.message + "). Check the Firebase key and rules, then tap Refresh." : "Could not reach the leaderboard. Check your internet and tap Refresh.";
   }
   LBD.busy = false;
   if (page === "lead") render();
@@ -441,7 +468,7 @@ function lead() {
   if (!lbOn()) return '<h1>Leaderboard</h1><div class="card"><b>Leaderboard not set up yet</b><p class="mu">The leaderboard needs a free online database so every user can see the same scores. Follow LEADERBOARD-SETUP.md, then paste your Firebase project ID and API key into the file config.js and rebuild the app.</p></div>';
   if (!rows && !LBD.busy && !LBD.err) lbLoad();
   const me = user && user.id, medal = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
-  return '<h1>Leaderboard</h1><p class="sub">'.concat(f(w), " \u2013 ").concat(f(w + 6 * 864e5), " \xB7 Monday to Sunday \xB7 ").concat(LBD.v ? "final results" : "live", '</p>\n<div class="row" style="margin-bottom:12px"><button class="b ').concat(LBD.v ? "o" : "", '" data-a="lbv" data-v="0">This week</button><button class="b ').concat(LBD.v ? "" : "o", '" data-a="lbv" data-v="1">Last week</button><button class="b o" data-a="lbref">\u27F3 Refresh</button></div>\n').concat(LBD.err ? '<div class="card"><p style="color:#f87171">'.concat(LBD.err, "</p></div>") : !rows ? '<div class="card"><p class="mu">Loading\u2026</p></div>' : !rows.length ? '<div class="card"><p class="mu">No scores yet this week. Start studying!</p></div>' : '<div class="pod">'.concat(rows.slice(0, 3).map((r, i) => '<div class="pd p'.concat(i, '"><div class="ph c').concat(i, '"><small>').concat(["1st", "2nd", "3rd"][i], ' Rank</small><div class="pa">').concat(pav(r), '</div></div><b class="nm">').concat(esc(r.name)).concat(r.id === me ? " (you)" : "", '</b><div class="mu" style="font-size:12px">').concat(hm(r.min * 60), '</div><b class="pp" style="font-size:13px">').concat(r.pts, ' pts</b><div style="margin-top:6px">').concat(mdl(r), "</div></div>")).join(""), '</div>\n<div class="card">').concat(rows.slice(3).map((r, i) => '<div class="lr" style="'.concat(r.id === me ? "background:#a78bfa22;" : "", '"><div style="width:26px;text-align:center" class="mu"><b>').concat(i + 4, '</b></div><div class="pa">').concat(pav(r), '</div><div style="flex:1;min-width:0"><b>').concat(esc(r.name)).concat(r.id === me ? " (you)" : "", '</b><div class="mu" style="font-size:12px">').concat(hm(r.min * 60), " studied</div></div>").concat(mdl(r), '<b style="margin-left:6px">').concat(r.pts, "</b></div>")).join("") || '<span class="mu">Only the top 3 so far.</span>', "</div>"), '\n<p class="mu" style="font-size:12px">Points = 1 per minute studied + 10 for every day with 30+ minutes. Medals (gold, silver, bronze) are awarded to the top 3 at Sunday midnight (Monday 00:00). Your scores upload when you open the app online.</p>');
+  return '<h1>Leaderboard</h1><p class="sub">'.concat(f(w), " \u2013 ").concat(f(w + 6 * 864e5), " \xB7 Monday to Sunday \xB7 ").concat(LBD.v ? "final results" : "live", '</p>\n<div class="row" style="margin-bottom:12px"><button class="b ').concat(LBD.v ? "o" : "", '" data-a="lbv" data-v="0">This week</button><button class="b ').concat(LBD.v ? "" : "o", '" data-a="lbv" data-v="1">Last week</button><button class="b o" data-a="lbref">\u27F3 Refresh</button></div>\n').concat(LBD.warn ? '<div class="card" style="margin-bottom:12px"><p style="color:#fbbf24;margin:0;font-size:13px">'.concat(esc(LBD.warn), "</p></div>") : "").concat(LBD.err ? '<div class="card"><p style="color:#f87171">'.concat(LBD.err, "</p></div>") : !rows ? '<div class="card"><p class="mu">Loading\u2026</p></div>' : !rows.length ? '<div class="card"><p class="mu">No scores yet this week. Start studying!</p></div>' : '<div class="pod">'.concat(rows.slice(0, 3).map((r, i) => '<div class="pd p'.concat(i, '"><div class="ph c').concat(i, '"><small>').concat(["1st", "2nd", "3rd"][i], ' Rank</small><div class="pa">').concat(pav(r), '</div></div><b class="nm">').concat(esc(r.name)).concat(r.id === me ? " (you)" : "", '</b><div class="mu" style="font-size:12px">').concat(hm(r.min * 60), '</div><b class="pp" style="font-size:13px">').concat(r.pts, ' pts</b><div style="margin-top:6px">').concat(mdl(r), "</div></div>")).join(""), '</div>\n<div class="card">').concat(rows.slice(3).map((r, i) => '<div class="lr" style="'.concat(r.id === me ? "background:#a78bfa22;" : "", '"><div style="width:26px;text-align:center" class="mu"><b>').concat(i + 4, '</b></div><div class="pa">').concat(pav(r), '</div><div style="flex:1;min-width:0"><b>').concat(esc(r.name)).concat(r.id === me ? " (you)" : "", '</b><div class="mu" style="font-size:12px">').concat(hm(r.min * 60), " studied</div></div>").concat(mdl(r), '<b style="margin-left:6px">').concat(r.pts, "</b></div>")).join("") || '<span class="mu">Only the top 3 so far.</span>', "</div>"), '\n<p class="mu" style="font-size:12px">Points = 1 per minute studied + 10 for every day with 30+ minutes. Medals (gold, silver, bronze) are awarded to the top 3 at Sunday midnight (Monday 00:00). Your scores upload when you open the app online.</p>');
 }
 function blkSync() {
   if (!BL || !S.block) return;
@@ -472,7 +499,8 @@ document.addEventListener("visibilitychange", () => {
 });
 function blk() {
   const b = S.block;
-  if (!BL) return '<h1>App Blocker</h1><div class="card"><b>Works only in the installed Android app.</b><p class="mu">Install the APK on your phone to block distracting apps while a timer runs.</p></div>';
+  if (!BL) BL = getBL();
+  if (!BL) return '<h1>App Blocker</h1><div class="card"><b>Works only in the installed Android app.</b><p class="mu">Install the APK on your phone to block distracting apps while a timer runs.</p><p class="mu" style="font-size:12px">Detected: '.concat(esc(BLDBG || "unknown"), '. If you are already in the installed app, uninstall it and install the newest APK.</p></div>');
   if (BLK.apps === null && !BLK.busy) {
     BLK.busy = 1;
     try {
@@ -494,7 +522,7 @@ function blk() {
       BLK.busy = 0;
     }
   }
-  return '<h1>App Blocker</h1><p class="sub">While your Focus Timer (study phase) or a Subject Timer is running, the apps you tick are sent back to the home screen.</p>\n<div class="card" style="margin-bottom:14px"><b>1. Allow Binu Focus Block</b><p class="mu">'.concat(BLK.en ? "\u2705 Permission is on." : "\u26A0\uFE0F Permission is off. Tap below, open \u201CBinu Focus Block\u201D (it may be under Installed or Downloaded apps) and turn it on. Android shows a warning; the app only checks which app is open.", "</p>").concat(BLK.en ? "" : '<button class="b" data-a="blkset">Open Accessibility settings</button>', '</div>\n<div class="card" style="margin-bottom:14px"><div class="row"><div style="flex:1"><b>2. Block during timers</b><div class="mu">').concat(b.pk.length, ' app(s) selected</div></div><button class="b ').concat(b.on ? "r" : "g", '" data-a="blkon">').concat(b.on ? "Turn off" : "Turn on", '</button></div></div>\n<div class="card"><b>3. Choose apps</b><div class="row" style="margin:8px 0"><button class="b o sm" data-a="blksoc">Select common social apps</button><button class="b o sm" data-a="blkclr">Clear</button></div>\n<div style="max-height:420px;overflow:auto">').concat(BLK.apps === null ? '<p class="mu">Loading apps\u2026</p>' : BLK.apps.map((x) => '<label class="pl"><input type="checkbox" data-a="blkpk" data-v="'.concat(esc(x.pkg), '" ').concat(b.pk.includes(x.pkg) ? "checked" : "", "><span>").concat(esc(x.name), "</span></label>")).join(""), '</div></div>\n<p class="mu" style="font-size:12px">Blocking ends automatically when the timer stops or the Pomodoro finishes, and never lasts more than 3 hours without the app renewing it. You can always turn the permission off in Android settings.</p>');
+  return '<h1>App Blocker</h1><p class="sub">While your Focus Timer (study phase) or a Subject Timer is running, the apps you tick are sent back to the home screen.</p>\n<div class="card" style="margin-bottom:14px"><b>1. Allow Binu Focus Block</b><p class="mu">'.concat(BLK.en ? "\u2705 Permission is on." : "\u26A0\uFE0F Permission is off. Tap below, open \u201CBinu Focus Block\u201D (it may be under Installed or Downloaded apps) and turn it on. Android shows a warning; the app only checks which app is open. If the switch is greyed out: Settings > Apps > Binu Tracker > \u22EE menu > Allow restricted settings, then try again.", "</p>").concat(BLK.en ? "" : '<button class="b" data-a="blkset">Open Accessibility settings</button>', '</div>\n<div class="card" style="margin-bottom:14px"><div class="row"><div style="flex:1"><b>2. Block during timers</b><div class="mu">').concat(b.pk.length, ' app(s) selected</div></div><button class="b ').concat(b.on ? "r" : "g", '" data-a="blkon">').concat(b.on ? "Turn off" : "Turn on", '</button></div></div>\n<div class="card"><b>3. Choose apps</b><div class="row" style="margin:8px 0"><button class="b o sm" data-a="blksoc">Select common social apps</button><button class="b o sm" data-a="blkclr">Clear</button></div>\n<div style="max-height:420px;overflow:auto">').concat(BLK.apps === null ? '<p class="mu">Loading apps\u2026</p>' : BLK.apps.map((x) => '<label class="pl"><input type="checkbox" data-a="blkpk" data-v="'.concat(esc(x.pkg), '" ').concat(b.pk.includes(x.pkg) ? "checked" : "", "><span>").concat(esc(x.name), "</span></label>")).join(""), '</div></div>\n<p class="mu" style="font-size:12px">Blocking ends automatically when the timer stops or the Pomodoro finishes, and never lasts more than 3 hours without the app renewing it. You can always turn the permission off in Android settings.</p>');
 }
 function goalCard() {
   const g = +S.profile.wgoal || 0;

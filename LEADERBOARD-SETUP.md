@@ -5,7 +5,7 @@ The leaderboard is the only part of Binu Tracker that needs internet. It uses a 
 1. Go to https://console.firebase.google.com and sign in with a Google account.
 2. **Add project** -> name it `binu-tracker` -> you can turn Google Analytics off -> Create.
 3. Left menu -> **Build -> Firestore Database -> Create database** -> pick any location -> **Start in production mode**.
-4. Open the **Rules** tab, delete everything, paste this, then press **Publish**:
+4. (Also do this again if the leaderboard stops updating or photos do not show.) Open the **Rules** tab, delete everything, paste this, then press **Publish**:
 
 ```
 rules_version = '2';
@@ -16,7 +16,7 @@ service cloud.firestore {
       allow create, update: if request.resource.data.keys().hasOnly(['name','min','pts','t','g','s','b','pic'])
         && request.resource.data.min is int && request.resource.data.pts is int
         && request.resource.data.g is int && request.resource.data.s is int && request.resource.data.b is int
-        && request.resource.data.pic.size() < 20000
+        && request.resource.data.pic.size() < 30000
         && request.resource.data.pts <= 20000;
       allow delete: if false;
     }
