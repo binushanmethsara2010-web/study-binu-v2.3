@@ -34,8 +34,15 @@ jobs:
       - name: Add app blocker (native code)
         run: |
           SRC=native; [ -d native ] || SRC=.
-          mkdir -p android/app/src/main/java/com/binu/tracker android/app/src/main/res/xml
-          cp $SRC/*.java android/app/src/main/java/com/binu/tracker/
+          MA=$(find android/app/src/main/java -name MainActivity.java | head -1)
+          DIR=$(dirname "$MA")
+          PKG=$(grep -m1 '^package' "$MA" | sed 's/package \(.*\);/\1/')
+          echo "Using package $PKG in $DIR"
+          mkdir -p android/app/src/main/res/xml
+          for f in BlockerPlugin BlockerService MainActivity; do
+            cp $SRC/$f.java "$DIR/$f.java"
+            sed -i "s/^package .*;/package $PKG;/" "$DIR/$f.java"
+          done
           cp $SRC/accessibility_service_config.xml android/app/src/main/res/xml/
           cp $SRC/blocker_strings.xml android/app/src/main/res/values/
           python3 $SRC/patch_manifest.py
