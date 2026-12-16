@@ -357,7 +357,20 @@ function profile() {
   return '<h1>My Profile</h1><p class="sub">Your personal details \u2014 stored only on this device.</p>\n<div class="card row" style="margin-bottom:14px;gap:18px"><div class="av">'.concat(p.photo ? '<img src="'.concat(p.photo, '">') : esc((displayName()[0] || "?").toUpperCase()), '</div><div style="flex:1;min-width:180px"><h2 style="margin:0">').concat(esc(p.name || ""), '</h2><div class="mu">').concat(esc(user ? user.email : ""), '</div><div class="chips"><div class="chip">LEVEL<b>Lv ').concat(lvl(), '</b></div><div class="chip">AGE<b>').concat(A === "" ? "\u2014" : A, '</b></div><div class="chip">EXAM YEAR<b>').concat(esc(p.year || "\u2014"), "</b></div>").concat(dl !== null ? '<div class="chip">DAYS LEFT<b>'.concat(dl >= 0 ? dl : "Done", "</b></div>") : "", '</div></div>\n<div><label class="b o">\u{1F4F7} Photo<input type="file" accept="image/*" id="pfp" style="display:none"></label> ').concat(p.photo ? '<button class="b o sm" data-a="rmphoto">Remove</button>' : "", '</div></div>\n<div class="card"><div class="grid">').concat(f("name", "Full name")).concat(f("nick", "Display name", "text", "Shown on dashboard")).concat(f("bd", "Birthday", "date")).concat(f("gender", "Gender", "text", "optional")).concat(f("school", "School")).concat(f("stream", "Stream / subjects", "text", "e.g. Combined Maths")).concat(f("exam", "Exam", "text", "e.g. G.C.E. A/L")).concat(f("year", "Exam year", "number", "2027")).concat(f("edate", "Exam date", "date")).concat(f("wgoal", "Weekly goal (hours)", "number", "20")).concat(f("city", "City / district")).concat(f("phone", "Phone", "tel"), '</div>\n<label class="mu">Goal / target<br><input id="pf_goal" value="').concat(esc(p.goal || ""), '" placeholder="e.g. 3 A passes" style="width:100%;margin-bottom:10px"></label>\n<label class="mu">About me<br><textarea id="pf_bio" rows="3" style="width:100%">').concat(esc(p.bio || ""), "</textarea></label>\n").concat(wg ? '<p class="mu" style="margin-bottom:0">Weekly goal: '.concat(hm(weekMin()), " of ").concat(wg, 'h</p><div class="pb"><i style="width:').concat(Math.min(100, wh / wg * 100), '%;background:#10b981"></i></div>') : "", '\n<div class="row" style="margin-top:12px"><button class="b g" data-a="saveprof">Save profile</button></div></div>');
 }
 const LBD = { c: {}, err: "", warn: "", busy: false, v: 0 };
-const lbOn = () => !!(LB.pid && LB.key), LBU = () => "https://firestore.googleapis.com/v1/projects/".concat(LB.pid, "/databases/(default)/documents/weeks");
+const lbOn = () => !!(LB.pid && LB.key), LBU = () => "https://firestore.googleapis.com/v1/projects/".concat(LB.pid, "/databases/", LBDB, "/documents/weeks");
+var LBDB = typeof LB_CFG !== "undefined" && LB_CFG && LB_CFG.db || "(default)";
+async function lbFetch(mk, opt) {
+  let r = null, err = null;
+  try { r = await fetch(mk(), opt); } catch (e) { err = e; }
+  if (r && r.status !== 404) return r;
+  if (typeof LB_CFG !== "undefined" && LB_CFG && LB_CFG.db) { if (err) throw err; return r; }
+  const o = LBDB;
+  LBDB = o === "(default)" ? "default" : "(default)";
+  try { const r2 = await fetch(mk(), opt); if (r2.status !== 404) return r2; } catch (e2) {}
+  LBDB = o;
+  if (err) throw err;
+  return r;
+}
 const mdl = (r) => '<span class="md">'.concat([["1", "#facc15", "#8a6a00", r.g], ["2", "#dbe2ea", "#5b6676", r.s], ["3", "#d98a4a", "#6b3a12", r.b]].map(([n, c, d, k]) => '<span class="mi"><span class="mc" style="background:'.concat(c, ";color:").concat(d, ";border-color:").concat(d, '">').concat(n, "</span>").concat(k || 0, "</span>")).join(""), "</span>"), pav = (r) => { const pc = r.pic || (user && r.id === user.id && S.profile.photo) || ""; return pc ? '<img src="'.concat(pc, '">') : esc((r.name[0] || "?").toUpperCase()); };
 const thumb = (u) => new Promise((ok) => {
   if (!u) return ok("");
@@ -387,10 +400,10 @@ async function lbPush(w) {
   const r = wkScore(w);
   if (!r.min) return;
   const pic = await thumb(S.profile.photo), L = S.lb, f = { g: { integerValue: String(L.g) }, s: { integerValue: String(L.s) }, b: { integerValue: String(L.b) }, pic: { stringValue: pic }, name: { stringValue: displayName() }, min: { integerValue: String(r.min) }, pts: { integerValue: String(r.pts) }, t: { integerValue: String(Date.now()) } };
-  const res = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users/").concat(user.id, "?key=").concat(LB.key, "&") + ["name", "min", "pts", "t", "g", "s", "b", "pic"].map((k) => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
+  const res = await lbFetch(() => "".concat(LBU(), "/").concat(wkId(w), "/users/").concat(user.id, "?key=").concat(LB.key, "&") + ["name", "min", "pts", "t", "g", "s", "b", "pic"].map((k) => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
   if (!res.ok && pic) {
     delete f.pic;
-    const res2 = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users/").concat(user.id, "?key=").concat(LB.key, "&") + ["name", "min", "pts", "t", "g", "s", "b"].map((k) => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
+    const res2 = await lbFetch(() => "".concat(LBU(), "/").concat(wkId(w), "/users/").concat(user.id, "?key=").concat(LB.key, "&") + ["name", "min", "pts", "t", "g", "s", "b"].map((k) => "updateMask.fieldPaths=" + k).join("&"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
     if (!res2.ok) throw new Error("push " + res2.status);
     LBD.warn = "Your score uploaded but your photo was rejected (code " + res.status + "). Re-publish the Firestore rules from LEADERBOARD-SETUP.md.";
     return;
@@ -399,7 +412,7 @@ async function lbPush(w) {
   LBD.warn = "";
 }
 async function lbGet(w) {
-  const res = await fetch("".concat(LBU(), "/").concat(wkId(w), "/users?pageSize=300&key=").concat(LB.key));
+  const res = await lbFetch(() => "".concat(LBU(), "/").concat(wkId(w), "/users?pageSize=300&key=").concat(LB.key));
   if (!res.ok) throw new Error("load " + res.status);
   const j = await res.json(), n = (x) => +(x && x.integerValue || 0);
   return (j.documents || []).map((d) => {
